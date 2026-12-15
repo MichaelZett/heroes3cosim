@@ -34,8 +34,8 @@ class ManualMechanicsTest {
         new Battle(new Random(1L), new GreedyAutoSolver(), collector).simulate(setup);
 
         List<BattleEvent.DeathStare> stares = collector.events().stream()
-                .filter(e -> e instanceof BattleEvent.DeathStare)
-                .map(e -> (BattleEvent.DeathStare) e)
+                .filter(BattleEvent.DeathStare.class::isInstance)
+                .map(BattleEvent.DeathStare.class::cast)
                 .toList();
         assertThat(stares).isNotEmpty().allMatch(s -> s.kills() == 1);
     }
@@ -259,7 +259,7 @@ class ManualMechanicsTest {
         // Devil teleportiert zu einem Adjacent des Pikeman (Distanz von Devil >11).
         assertThat(action).isInstanceOf(Action.MoveAndMelee.class);
         Action.MoveAndMelee mm = (Action.MoveAndMelee) action;
-        assertThat(mm.destination().distanceTo(pikeman.position())).isEqualTo(1);
+        assertThat(mm.destination().distanceTo(pikeman.position())).isOne();
         // Lande-Hex war weiter als Devil-Speed weg.
         assertThat(devil.position().distanceTo(mm.destination())).isGreaterThan(11);
     }

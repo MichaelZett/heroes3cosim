@@ -18,7 +18,7 @@ class MageGuildTest {
             }
             assertThat(MageGuild.firstLevel(faction)).as(faction.name()).hasSize(faction == Faction.TOWER ? 6 : 5)
                     .allSatisfy(spell -> {
-                        assertThat(spell.level()).isEqualTo(1);
+                        assertThat(spell.level()).isOne();
                         assertThat(spell.heroCastable()).isTrue();
                     })
                     .contains(Spell.MAGIC_ARROW, Spell.DISPEL);

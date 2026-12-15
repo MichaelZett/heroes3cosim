@@ -1,7 +1,6 @@
 package de.zettsystems.h3comsim.battle.domain;
 
 import de.zettsystems.h3comsim.battle.domain.events.Side;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;

@@ -43,7 +43,7 @@ class EarthquakeTest {
         Random rng = new Random(3);
         for (int i = 0; i < 10; i++) {
             WallPart hit = Earthquake.strike(fort, rng);
-            assertThat(hit).isNotNull().matches(part -> part.isWall() || part == WallPart.GATE);
+            assertThat(hit).matches(part -> part.isWall() || part == WallPart.GATE);
         }
         assertThat(Earthquake.strike(fort, rng)).as("alles eingestürzt").isNull();
     }

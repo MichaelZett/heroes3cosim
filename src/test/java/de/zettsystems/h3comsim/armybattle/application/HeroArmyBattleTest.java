@@ -168,6 +168,6 @@ class HeroArmyBattleTest {
         assertThat(hero).isEqualTo(second.attackerHero());
         HeroDto defender = Objects.requireNonNull(first.defenderHero());
         assertThat(defender.name()).isEqualTo("Sorsha");
-        assertThat(defender.level()).isEqualTo(1);
+        assertThat(defender.level()).isOne();
     }
 }

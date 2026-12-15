@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 
+import static de.zettsystems.h3comsim.battle.domain.Battle.aroundMoat;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Stadtmauern, Tor und Graben auf dem Feld (VCMI-Feldnummern, heroes.thelazy.net). */
@@ -28,7 +29,7 @@ class SiegeTest {
         assertThat(SiegeLayout.h3(32)).isEqualTo(new Hex(FIELD.rightmostQ(1), 1));
         // Gerade Reihe, Spalte 1: die linke Randzelle.
         assertThat(SiegeLayout.h3(69)).isEqualTo(new Hex(FIELD.leftmostQ(4), 4));
-        assertThat(SiegeLayout.PERMANENT_WALL).allSatisfy(hex -> assertThat(FIELD.contains(hex)).isTrue());
+        assertThat(FIELD.cells()).containsAll(SiegeLayout.PERMANENT_WALL);
         assertThat(SiegeLayout.MOAT).hasSize(10).allSatisfy(hex -> assertThat(SiegeLayout.isOutside(hex)).isTrue());
         assertThat(SiegeLayout.isOutside(new Hex(14, 5))).isFalse();
     }
@@ -76,7 +77,7 @@ class SiegeTest {
         assertThat(setup.tacticsOf(Side.DEFENDER)).isZero();
         assertThat(defender.position()).isEqualTo(new Hex(14, 5));
         assertThat(setup.warMachinesOf(Side.DEFENDER)).containsExactly(WarMachine.FIRST_AID_TENT);
-        assertThat(setup.siege().moat()).isEqualTo(SiegeLayout.MOAT);
+        assertThat(setup.siege().moat()).hasSameElementsAs(SiegeLayout.MOAT);
         assertThat(new Siege(Fortification.CITADEL, Faction.FORTRESS).moat()).hasSize(21);
         assertThat(new Siege(Fortification.FORT, Faction.CASTLE).moat()).isEmpty();
 
@@ -84,7 +85,7 @@ class SiegeTest {
         new Battle(new Random(3), new GreedyAutoSolver(), collector).simulate(setup);
         BattleEvent.BattleStart start = (BattleEvent.BattleStart) collector.events().getFirst();
         assertThat(start.siege()).isNotNull();
-        assertThat(start.siege().parts()).hasSize(WallPart.values().length);
+        assertThat(start.siege().parts()).hasSameSizeAs(WallPart.values());
         assertThat(start.siege().permanentWall()).hasSize(6);
     }
 
@@ -112,10 +113,10 @@ class SiegeTest {
         List<Hex> shortest = field.pathFor(minotaurs, SiegeLayout.GATE_INNER);
         assertThat(shortest).as("der kürzeste Weg streift den Graben").anyMatch(siege::isMoat);
 
-        List<Hex> dry = Battle.aroundMoat(minotaurs, SiegeLayout.GATE_INNER, field, shortest, siege);
+        List<Hex> dry = aroundMoat(minotaurs, SiegeLayout.GATE_INNER, field, shortest, siege);
         assertThat(dry).noneMatch(siege::isMoat).hasSameSizeAs(shortest).endsWith(SiegeLayout.GATE_INNER);
         // Schafft der Stack den trockenen Weg nicht in einem Zug, bleibt es beim kürzesten.
-        assertThat(Battle.aroundMoat(pikemen, SiegeLayout.GATE_INNER, field, shortest, siege)).isEqualTo(shortest);
+        assertThat(aroundMoat(pikemen, SiegeLayout.GATE_INNER, field, shortest, siege)).containsExactlyElementsOf(shortest);
     }
 
     private static BattleSetup siege(Fortification fortification, Stack attacker, Stack defender) {

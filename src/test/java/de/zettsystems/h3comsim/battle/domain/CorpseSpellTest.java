@@ -45,7 +45,7 @@ class CorpseSpellTest {
                 .filter(BattleEvent.SpellHit.class::isInstance).map(BattleEvent.SpellHit.class::cast)
                 .findFirst().orElseThrow();
         assertThat(hit.spell()).isEqualTo(Spell.RESURRECTION);
-        assertThat(hit.targetSlot()).isEqualTo(1);
+        assertThat(hit.targetSlot()).isOne();
         // Power 3 auf Basic: 3 × 50 + 40 = 190 HP, Swordsmen haben 35 HP — fünf kommen zurück.
         assertThat(hit.healed()).isEqualTo(175);
         assertThat(hit.targetAfter().count()).isEqualTo(5);

@@ -26,7 +26,7 @@ class MultiStackBattleTest {
 
         // Mit Symmetrie und identischer Heuristik: kein DRAW erwartet, RNG entscheidet.
         // Zentrale Asserts: Runde > 0, mindestens eine Seite vollständig aufgelöst.
-        assertThat(result.turnsTaken()).isGreaterThan(0);
+        assertThat(result.turnsTaken()).isPositive();
         boolean attackerEmpty = setup.attackerStacks().stream().mapToInt(Stack::getCount).sum() == 0;
         boolean defenderEmpty = setup.defenderStacks().stream().mapToInt(Stack::getCount).sum() == 0;
         assertThat(attackerEmpty || defenderEmpty)
@@ -61,7 +61,7 @@ class MultiStackBattleTest {
         assertThat(dragon.position()).isNotEqualTo(tank.position());
         assertThat(dragon.position()).isEqualTo(dragonStart);
         // Defend-Event wurde emittiert (Engine-Fallback) — kein stilles Wait.
-        assertThat(collector.events()).anyMatch(e -> e instanceof BattleEvent.Defend);
+        assertThat(collector.events()).anyMatch(BattleEvent.Defend.class::isInstance);
     }
 
     @Test
@@ -113,7 +113,7 @@ class MultiStackBattleTest {
         var collector = new de.zettsystems.h3comsim.battle.domain.events.ListEventCollector();
         new Battle(new Random(1), new GreedyAutoSolver(), collector).simulate(setup);
 
-        var start = (de.zettsystems.h3comsim.battle.domain.events.BattleEvent.BattleStart) collector.events().get(0);
+        var start = (de.zettsystems.h3comsim.battle.domain.events.BattleEvent.BattleStart) collector.events().getFirst();
         assertThat(start.stacks()).hasSize(3);
         assertThat(start.stacks()).extracting(s -> s.side() + "-" + s.slot())
                 .containsExactlyInAnyOrder("ATTACKER-0", "ATTACKER-1", "DEFENDER-0");

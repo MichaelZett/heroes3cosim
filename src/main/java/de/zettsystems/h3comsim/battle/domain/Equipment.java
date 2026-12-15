@@ -10,7 +10,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 /**
@@ -161,8 +161,8 @@ public final class Equipment {
     }
 
     /** Summe eines Zahlwerts über alle Wirkungen dieser Art. */
-    private <T extends ArtifactEffect> int sum(Class<T> type, Function<T, Integer> value) {
-        return effects(type).mapToInt(value::apply).sum();
+    private <T extends ArtifactEffect> int sum(Class<T> type, ToIntFunction<T> value) {
+        return effects(type).mapToInt(value).sum();
     }
 
     public int luck() {

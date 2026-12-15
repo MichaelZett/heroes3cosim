@@ -2,9 +2,13 @@ package de.zettsystems.h3comsim.battle.values;
 
 import de.zettsystems.h3comsim.battle.domain.Artifact;
 import de.zettsystems.h3comsim.battle.domain.ArtifactEffect;
+import de.zettsystems.h3comsim.battle.domain.MagicSchool;
+import de.zettsystems.h3comsim.battle.domain.SkillLevel;
+import de.zettsystems.h3comsim.battle.domain.Spell;
 import de.zettsystems.h3comsim.battle.values.ArtifactEffectDto.EffectType;
 
 import java.util.List;
+import java.util.Set;
 
 public final class ArtifactMapper {
 
@@ -29,34 +33,34 @@ public final class ArtifactMapper {
 
     static ArtifactEffectDto toDto(ArtifactEffect effect) {
         return switch (effect) {
-            case ArtifactEffect.Luck luck -> number(EffectType.LUCK, luck.value());
-            case ArtifactEffect.Morale morale -> number(EffectType.MORALE, morale.value());
-            case ArtifactEffect.SpellDuration duration -> number(EffectType.SPELL_DURATION, duration.rounds());
-            case ArtifactEffect.MagicResistance resistance -> number(EffectType.MAGIC_RESISTANCE, resistance.percent());
-            case ArtifactEffect.Archery archery -> number(EffectType.ARCHERY, archery.percent());
-            case ArtifactEffect.Speed speed -> number(EffectType.SPEED, speed.value());
-            case ArtifactEffect.Health health -> number(EffectType.HEALTH, health.value());
-            case ArtifactEffect.LivingVitality vitality -> number(EffectType.LIVING_VITALITY, vitality.percent());
-            case ArtifactEffect.SpellDamage orb ->
-                    new ArtifactEffectDto(EffectType.SPELL_DAMAGE, orb.percent(), orb.school(), List.of(), null);
-            case ArtifactEffect.SchoolSpells tome ->
-                    new ArtifactEffectDto(EffectType.SCHOOL_SPELLS, null, tome.school(), List.of(), null);
-            case ArtifactEffect.LevelSpells hat -> number(EffectType.LEVEL_SPELLS, hat.level());
-            case ArtifactEffect.GrantsSpell granted ->
-                    new ArtifactEffectDto(EffectType.GRANTS_SPELL, null, null, List.of(granted.spell()), granted.level());
-            case ArtifactEffect.SpellImmunity immunity -> new ArtifactEffectDto(EffectType.SPELL_IMMUNITY, null, null,
-                    immunity.spells().stream().sorted().toList(), null);
-            case ArtifactEffect.LevelImmunity immunity -> number(EffectType.LEVEL_IMMUNITY, immunity.maxLevel());
+            case ArtifactEffect.Luck(int value) -> number(EffectType.LUCK, value);
+            case ArtifactEffect.Morale(int value) -> number(EffectType.MORALE, value);
+            case ArtifactEffect.SpellDuration(int rounds) -> number(EffectType.SPELL_DURATION, rounds);
+            case ArtifactEffect.MagicResistance(int percent) -> number(EffectType.MAGIC_RESISTANCE, percent);
+            case ArtifactEffect.Archery(int percent) -> number(EffectType.ARCHERY, percent);
+            case ArtifactEffect.Speed(int value) -> number(EffectType.SPEED, value);
+            case ArtifactEffect.Health(int value) -> number(EffectType.HEALTH, value);
+            case ArtifactEffect.LivingVitality(int percent) -> number(EffectType.LIVING_VITALITY, percent);
+            case ArtifactEffect.SpellDamage(MagicSchool school, int percent) ->
+                    new ArtifactEffectDto(EffectType.SPELL_DAMAGE, percent, school, List.of(), null);
+            case ArtifactEffect.SchoolSpells(MagicSchool school) ->
+                    new ArtifactEffectDto(EffectType.SCHOOL_SPELLS, null, school, List.of(), null);
+            case ArtifactEffect.LevelSpells(int level) -> number(EffectType.LEVEL_SPELLS, level);
+            case ArtifactEffect.GrantsSpell(Spell spell, SkillLevel level) ->
+                    new ArtifactEffectDto(EffectType.GRANTS_SPELL, null, null, List.of(spell), level);
+            case ArtifactEffect.SpellImmunity(Set<Spell> spells) -> new ArtifactEffectDto(EffectType.SPELL_IMMUNITY, null,
+                    null, spells.stream().sorted().toList(), null);
+            case ArtifactEffect.LevelImmunity(int maxLevel) -> number(EffectType.LEVEL_IMMUNITY, maxLevel);
             case ArtifactEffect.MindImmunity _ -> flag(EffectType.MIND_IMMUNITY);
-            case ArtifactEffect.BlockMagic block -> number(EffectType.BLOCK_MAGIC, block.maxLevel());
+            case ArtifactEffect.BlockMagic(int maxLevel) -> number(EffectType.BLOCK_MAGIC, maxLevel);
             case ArtifactEffect.NegateImmunities _ -> flag(EffectType.NEGATE_IMMUNITIES);
             case ArtifactEffect.NegateLuck _ -> flag(EffectType.NEGATE_LUCK);
             case ArtifactEffect.NegateMorale _ -> flag(EffectType.NEGATE_MORALE);
             case ArtifactEffect.NoShootingPenalty _ -> flag(EffectType.NO_SHOOTING_PENALTY);
             case ArtifactEffect.FreeShooting _ -> flag(EffectType.FREE_SHOOTING);
-            case ArtifactEffect.DragonBonus dragon -> number(EffectType.DRAGON_BONUS, dragon.value());
-            case ArtifactEffect.OpeningSpell opening ->
-                    new ArtifactEffectDto(EffectType.OPENING_SPELL, opening.rounds(), null, List.of(opening.spell()), null);
+            case ArtifactEffect.DragonBonus(int value) -> number(EffectType.DRAGON_BONUS, value);
+            case ArtifactEffect.OpeningSpell(Spell spell, int rounds) ->
+                    new ArtifactEffectDto(EffectType.OPENING_SPELL, rounds, null, List.of(spell), null);
             case ArtifactEffect.AlignmentMix _ -> flag(EffectType.ALIGNMENT_MIX);
         };
     }

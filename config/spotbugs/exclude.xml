@@ -39,4 +39,20 @@
         <Class name="~.*Test"/>
         <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION"/>
     </Match>
+    <!-- Record-Muster im switch: SpotBugs hält die Bindungen für tote Stores, obwohl jede benutzt
+         wird (bekannter Fehlalarm). Eng auf die Mapper-Methoden beschränkt. -->
+    <Match>
+        <Or>
+            <Class name="de.zettsystems.h3comsim.battle.values.ArtifactMapper"/>
+            <Class name="de.zettsystems.h3comsim.battle.values.HeroMapper"/>
+        </Or>
+        <Method name="toDto"/>
+        <Bug pattern="DLS_DEAD_LOCAL_STORE"/>
+    </Match>
+
+    <!-- Der Aufruf in assertThatThrownBy soll nur die Exception auslösen; sein Ergebnis zählt nicht. -->
+    <Match>
+        <Class name="de.zettsystems.h3comsim.battle.domain.HeroSpellTest"/>
+        <Bug pattern="RV_RETURN_VALUE_IGNORED_INFERRED"/>
+    </Match>
 </FindBugsFilter>

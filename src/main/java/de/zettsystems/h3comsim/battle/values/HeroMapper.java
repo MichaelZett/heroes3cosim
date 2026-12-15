@@ -3,6 +3,9 @@ package de.zettsystems.h3comsim.battle.values;
 import de.zettsystems.h3comsim.battle.domain.Artifact;
 import de.zettsystems.h3comsim.battle.domain.Hero;
 import de.zettsystems.h3comsim.battle.domain.HeroSpecialty;
+import de.zettsystems.h3comsim.battle.domain.SecondarySkill;
+import de.zettsystems.h3comsim.battle.domain.Spell;
+import de.zettsystems.h3comsim.battle.domain.Unit;
 
 import java.util.List;
 
@@ -30,20 +33,21 @@ public final class HeroMapper {
     static HeroSpecialtyDto toDto(HeroSpecialty specialty) {
         boolean effective = specialty.effectiveInCombat();
         return switch (specialty) {
-            case HeroSpecialty.Creature c -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.CREATURE,
-                    c.creature().name(), c.creature().tier(), null, 0, 0, 0, null, effective);
-            case HeroSpecialty.Skill s -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.SKILL,
-                    null, 0, s.skill(), 0, 0, 0, null, effective);
-            case HeroSpecialty.FixedCreature f -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.FIXED_CREATURE,
-                    f.creature().name(), f.creature().tier(), null, f.attack(), f.defense(), f.damage(), null, effective);
-            case HeroSpecialty.Ballista b -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.BALLISTA,
+            case HeroSpecialty.Creature(Unit creature) -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.CREATURE,
+                    creature.name(), creature.tier(), null, 0, 0, 0, null, effective);
+            case HeroSpecialty.Skill(SecondarySkill skill) -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.SKILL,
+                    null, 0, skill, 0, 0, 0, null, effective);
+            case HeroSpecialty.FixedCreature(Unit creature, int attack, int defense, int damage) ->
+                    new HeroSpecialtyDto(HeroSpecialtyDto.Kind.FIXED_CREATURE,
+                            creature.name(), creature.tier(), null, attack, defense, damage, null, effective);
+            case HeroSpecialty.Ballista _ -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.BALLISTA,
                     null, 0, null, 0, 0, 0, null, effective);
-            case HeroSpecialty.CommonSpell d -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.SPELL,
-                    null, 0, null, d.fixedPercent(), 0, 0, d.spell().name(), effective);
-            case HeroSpecialty.UniqueSpell u -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.SPELL_UNIQUE,
-                    null, 0, null, 0, 0, 0, u.spell().name(), effective);
-            case HeroSpecialty.Other o -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.OTHER,
-                    null, 0, null, 0, 0, 0, o.description(), effective);
+            case HeroSpecialty.CommonSpell(Spell spell, int fixedPercent) -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.SPELL,
+                    null, 0, null, fixedPercent, 0, 0, spell.name(), effective);
+            case HeroSpecialty.UniqueSpell(Spell spell) -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.SPELL_UNIQUE,
+                    null, 0, null, 0, 0, 0, spell.name(), effective);
+            case HeroSpecialty.Other(String description) -> new HeroSpecialtyDto(HeroSpecialtyDto.Kind.OTHER,
+                    null, 0, null, 0, 0, 0, description, effective);
         };
     }
 }

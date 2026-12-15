@@ -36,7 +36,7 @@ class DoubleWideTest {
         assertThat(attacker.occupies(new Hex(4, 5))).isTrue();
         assertThat(attacker.distanceTo(new Hex(2, 5))).isEqualTo(2);
         Stack pikemen = new Stack(UnitCatalog.PIKEMAN, 1, new Hex(3, 5), Side.DEFENDER, 0);
-        assertThat(attacker.distanceTo(pikemen)).as("über das Heck benachbart").isEqualTo(1);
+        assertThat(attacker.distanceTo(pikemen)).as("über das Heck benachbart").isOne();
         assertThat(attacker.nearestHexTo(new Hex(0, 5))).isEqualTo(new Hex(4, 5));
     }
 

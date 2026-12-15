@@ -82,7 +82,7 @@ class DemonRaisingTest {
         // 3 × 50 = 150 HP → 4 Dämonen; der Leichnam (4 × 40 HP) gibt das her.
         assertThat(corpse.unit()).isSameAs(UnitCatalog.DEMON);
         assertThat(corpse.getCount()).isEqualTo(4);
-        assertThat(corpse.slot()).isEqualTo(1);
+        assertThat(corpse.slot()).isOne();
         List<BattleEvent.RaiseDemons> raised = collector.events().stream()
                 .filter(BattleEvent.RaiseDemons.class::isInstance)
                 .map(BattleEvent.RaiseDemons.class::cast)

@@ -48,7 +48,7 @@ class WarMachineSpellsTest {
                 .extracting(HeroSpellcasting.Cast::target).doesNotContain(ballista);
         assertThat(HeroSpellcasting.inArea(Spell.FIREBALL, ENEMY_BALLISTA, setup)).contains(ballista);
         assertThat(HeroSpellcasting.candidates(mage, Side.ATTACKER, Spell.DEATH_RIPPLE, setup))
-                .allSatisfy(cast -> assertThat(cast.affected()).doesNotContain(ballista));
+                .isNotEmpty().allSatisfy(cast -> assertThat(cast.affected()).isNotEmpty().doesNotContain(ballista));
         assertThat(setup.spellTargets()).contains(ballista).hasSize(3);
     }
 

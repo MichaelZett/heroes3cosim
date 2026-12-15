@@ -31,9 +31,9 @@ class DefaultArmyBattleServiceTest {
         ArmyBattleSimulation simulation = service.simulate(request, 42L);
 
         assertThat(simulation.result().winner()).isIn(Winner.ATTACKER, Winner.DEFENDER, Winner.DRAW);
-        assertThat(simulation.result().turnsTaken()).isGreaterThan(0);
+        assertThat(simulation.result().turnsTaken()).isPositive();
         assertThat(simulation.events()).isNotEmpty();
-        assertThat(simulation.events().get(0)).isInstanceOf(BattleEvent.BattleStart.class);
+        assertThat(simulation.events()).first().isInstanceOf(BattleEvent.BattleStart.class);
         assertThat(simulation.events().get(simulation.events().size() - 1))
                 .isInstanceOf(BattleEvent.BattleEnd.class);
     }
@@ -47,7 +47,7 @@ class DefaultArmyBattleServiceTest {
 
         ArmyBattleSimulation simulation = service.simulate(request, 1L);
 
-        BattleEvent.BattleStart start = (BattleEvent.BattleStart) simulation.events().get(0);
+        BattleEvent.BattleStart start = (BattleEvent.BattleStart) simulation.events().getFirst();
         assertThat(start.stacks()).hasSize(14);
     }
 
@@ -60,7 +60,7 @@ class DefaultArmyBattleServiceTest {
 
         ArmyBattleSimulation simulation = service.simulate(request, 3L);
 
-        BattleEvent.BattleStart start = (BattleEvent.BattleStart) simulation.events().get(0);
+        BattleEvent.BattleStart start = (BattleEvent.BattleStart) simulation.events().getFirst();
         assertThat(start.obstacles()).isEmpty();
         assertThat(start.siege()).isNotNull();
         assertThat(start.siege().town()).isEqualTo(Faction.INFERNO);

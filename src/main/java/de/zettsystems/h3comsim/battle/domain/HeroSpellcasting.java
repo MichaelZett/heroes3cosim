@@ -180,24 +180,8 @@ final class HeroSpellcasting {
     /** Alle sinnvollen Ziele eines Zaubers. */
     static List<Cast> candidates(Hero hero, Side side, Spell spell, BattleSetup setup) {
         SkillLevel level = castLevel(hero, spell, setup);
-        List<Stack> own = alive(setup.stacksOf(side));
-        List<Stack> enemies = alive(setup.stacksOf(other(side)));
-        List<Cast> casts = new ArrayList<>();
-        if (spell.kind() == Spell.Kind.DAMAGE && singleTarget(spell)) {
-            // Auch gegnerische Kriegsmaschinen sind Ziele, außer für Implosion.
-            enemies = new ArrayList<>(enemies);
-            for (Stack machine : setup.machinesOf(other(side))) {
-                if (machine.isAlive() && !SpellResistance.isImmune(machine, spell, side, setup)) {
-                    enemies.add(machine);
-                }
-            }
-        }
         if (spell == Spell.EARTHQUAKE) {
-            Siege siege = setup.siege();
-            if (siege != null && side == Side.ATTACKER && !siege.hasBreach()) {
-                casts.add(new Cast(spell, level, null, List.of()));
-            }
-            return casts;
+            return earthquakeCandidates(side, spell, level, setup);
         }
         if (ControlSpells.handles(spell)) {
             return ControlSpells.candidates(hero, side, spell, level, setup);
@@ -205,66 +189,119 @@ final class HeroSpellcasting {
         if (FieldSpells.handles(spell)) {
             return FieldSpells.candidates(side, spell, level, setup);
         }
+        List<Cast> casts = new ArrayList<>();
         if (spell.kind() == Spell.Kind.OTHER) {
             return casts;
         }
         switch (spell) {
-            case FIREBALL, METEOR_SHOWER, INFERNO, FROST_RING -> {
-                for (Hex center : centers(setup)) {
-                    List<Stack> hit = inArea(spell, center, setup);
-                    if (!hit.isEmpty()) {
-                        casts.add(new Cast(spell, level, null, hit));
-                    }
-                }
-            }
-            case CHAIN_LIGHTNING -> enemies.forEach(e ->
+            case FIREBALL, METEOR_SHOWER, INFERNO, FROST_RING -> addAreaCasts(spell, level, setup, casts);
+            case CHAIN_LIGHTNING -> enemyTargets(side, spell, setup).forEach(e ->
                     casts.add(new Cast(spell, level, e, chain(e, level == SkillLevel.BASIC ? 4 : 5, setup))));
-            case SUMMON_AIR_ELEMENTAL, SUMMON_EARTH_ELEMENTAL, SUMMON_FIRE_ELEMENTAL, SUMMON_WATER_ELEMENTAL -> {
-                Unit kind = setup.summonedKindOf(side);
-                if ((kind == null || kind.equals(summonedUnit(spell))) && setup.freeHexFor(side, summonedUnit(spell).doubleWide()) != null) {
-                    casts.add(new Cast(spell, level, null, List.of()));
-                }
-            }
+            case SUMMON_AIR_ELEMENTAL, SUMMON_EARTH_ELEMENTAL, SUMMON_FIRE_ELEMENTAL, SUMMON_WATER_ELEMENTAL ->
+                    addSummonCast(side, spell, level, setup, casts);
             case RESURRECTION, ANIMATE_DEAD -> {
-                List<Stack> targets = new ArrayList<>(own);
+                List<Stack> targets = new ArrayList<>(alive(setup.stacksOf(side)));
                 setup.stacksOf(side).stream().filter(setup::hasFreeCorpse).forEach(targets::add);
-                targets.forEach(t -> casts.add(new Cast(spell, level, t, List.of(t))));
+                addSingleCasts(spell, level, targets, casts);
             }
-            case DISPEL -> {
-                // Basic nur auf eigene Stacks, Advanced auf jeden, Expert auf alle (Manual S. 76).
-                if (level == SkillLevel.EXPERT) {
-                    casts.add(new Cast(spell, level, null, setup.aliveStacks()));
-                } else {
-                    List<Stack> targets = level == SkillLevel.BASIC ? own : setup.aliveStacks();
-                    targets.forEach(t -> casts.add(new Cast(spell, level, t, List.of(t))));
-                }
-            }
-            case DEATH_RIPPLE, DESTROY_UNDEAD, ARMAGEDDON -> {
-                List<Stack> hit = setup.spellTargets().stream()
-                        .filter(s -> !SpellResistance.isImmune(s, spell, side, setup))
-                        .filter(s -> spell == Spell.ARMAGEDDON
-                                || (spell == Spell.DESTROY_UNDEAD) == s.unit().isUndead())
-                        .toList();
-                if (!hit.isEmpty()) {
-                    casts.add(new Cast(spell, level, null, hit));
-                }
-            }
-            default -> {
-                List<Stack> targets = new ArrayList<>(spell.beneficial() ? own : enemies);
-                if (BallistaSpells.SPELLS.contains(spell)) {
-                    Stack ballista = setup.working(spell.beneficial() ? side : other(side), WarMachine.BALLISTA);
-                    if (ballista != null) {
-                        targets.add(ballista);
-                    }
-                }
-                if (spell.massAtExpert() && level == SkillLevel.EXPERT) {
-                    casts.add(new Cast(spell, level, null, targets));
-                } else {
-                    targets.forEach(t -> casts.add(new Cast(spell, level, t, List.of(t))));
-                }
-            }
+            case DISPEL -> addDispelCasts(side, spell, level, setup, casts);
+            case DEATH_RIPPLE, DESTROY_UNDEAD, ARMAGEDDON -> addMassDamageCast(side, spell, level, setup, casts);
+            default -> addDirectCasts(side, spell, level, setup, casts);
         }
         return casts;
+    }
+
+    private static List<Cast> earthquakeCandidates(Side side, Spell spell, SkillLevel level, BattleSetup setup) {
+        List<Cast> casts = new ArrayList<>();
+        Siege siege = setup.siege();
+        if (siege != null && side == Side.ATTACKER && !siege.hasBreach()) {
+            casts.add(new Cast(spell, level, null, List.of()));
+        }
+        return casts;
+    }
+
+    /** Lebende Gegner; für Einzelziel-Schadenszauber auch die gegnerischen Kriegsmaschinen, außer für Implosion. */
+    private static List<Stack> enemyTargets(Side side, Spell spell, BattleSetup setup) {
+        List<Stack> enemies = alive(setup.stacksOf(other(side)));
+        if (spell.kind() != Spell.Kind.DAMAGE || !singleTarget(spell)) {
+            return enemies;
+        }
+        List<Stack> withMachines = new ArrayList<>(enemies);
+        for (Stack machine : setup.machinesOf(other(side))) {
+            if (machine.isAlive() && !SpellResistance.isImmune(machine, spell, side, setup)) {
+                withMachines.add(machine);
+            }
+        }
+        return withMachines;
+    }
+
+    private static void addSingleCasts(Spell spell, SkillLevel level, List<Stack> targets, List<Cast> casts) {
+        targets.forEach(t -> casts.add(new Cast(spell, level, t, List.of(t))));
+    }
+
+    private static void addAreaCasts(Spell spell, SkillLevel level, BattleSetup setup, List<Cast> casts) {
+        for (Hex center : centers(setup)) {
+            List<Stack> hit = inArea(spell, center, setup);
+            if (!hit.isEmpty()) {
+                casts.add(new Cast(spell, level, null, hit));
+            }
+        }
+    }
+
+    private static void addSummonCast(Side side, Spell spell, SkillLevel level, BattleSetup setup, List<Cast> casts) {
+        Unit kind = setup.summonedKindOf(side);
+        Unit summoned = summonedUnit(spell);
+        if ((kind == null || kind.equals(summoned)) && setup.freeHexFor(side, summoned.doubleWide()) != null) {
+            casts.add(new Cast(spell, level, null, List.of()));
+        }
+    }
+
+    /** Basic nur auf eigene Stacks, Advanced auf jeden, Expert auf alle (Manual S. 76). */
+    private static void addDispelCasts(Side side, Spell spell, SkillLevel level, BattleSetup setup, List<Cast> casts) {
+        if (level == SkillLevel.EXPERT) {
+            casts.add(new Cast(spell, level, null, setup.aliveStacks()));
+        } else {
+            addSingleCasts(spell, level, level == SkillLevel.BASIC ? alive(setup.stacksOf(side)) : setup.aliveStacks(),
+                    casts);
+        }
+    }
+
+    private static void addMassDamageCast(Side side, Spell spell, SkillLevel level, BattleSetup setup,
+                                          List<Cast> casts) {
+        List<Stack> hit = setup.spellTargets().stream()
+                .filter(s -> !SpellResistance.isImmune(s, spell, side, setup))
+                .filter(s -> spell == Spell.ARMAGEDDON
+                        || (spell == Spell.DESTROY_UNDEAD) == s.unit().isUndead())
+                .toList();
+        if (!hit.isEmpty()) {
+            casts.add(new Cast(spell, level, null, hit));
+        }
+    }
+
+    private static void addDirectCasts(Side side, Spell spell, SkillLevel level, BattleSetup setup, List<Cast> casts) {
+        List<Stack> targets = new ArrayList<>(spell.beneficial() ? alive(setup.stacksOf(side))
+                : enemyTargets(side, spell, setup));
+        if (BallistaSpells.SPELLS.contains(spell)) {
+            Stack ballista = setup.working(spell.beneficial() ? side : other(side), WarMachine.BALLISTA);
+            if (ballista != null) {
+                targets.add(ballista);
+            }
+        }
+        if (spell.massAtExpert() && level == SkillLevel.EXPERT) {
+            casts.add(new Cast(spell, level, null, targets));
+        } else {
+            addSingleCasts(spell, level, targets, casts);
+        }
+    }
+
+    /**
+     * Glückspunkte, die Fortune bringt: der Zauberwert oder der Spezialistenbonus, höchstens bis zum Glücksmaximum.
+     * Bewusst kein {@code Math.clamp}: Bei vollem Glück liegt die Obergrenze unter der Untergrenze, das Ergebnis ist 0.
+     */
+    static int fortuneLuckGain(SkillLevel level, int bonus, int currentLuck) {
+        int gain = Math.max(SpellDamage.byLevel(level, 1, 2, 2), bonus);
+        int headroom = ArmyLuck.MAX - currentLuck;
+        return Math.min(headroom, gain);
     }
 
     /** Mittelpunkte für Flächenzauber: die Felder aller Stacks und Maschinen und deren Nachbarn. */
@@ -649,7 +686,7 @@ final class HeroSpellcasting {
             case STONE_SKIN -> 2.5 * attackPoints;
             case AIR_SHIELD -> SpellDamage.byLevel(level, 25, 50, 50) * shooterShare(s, setup);
             case PRAYER -> 10.0 * (SpellDamage.byLevel(level, 2, 4, 4) + bonus);
-            case FORTUNE -> 4.0 * Math.min(ArmyLuck.MAX - s.getLuck(), Math.max(SpellDamage.byLevel(level, 1, 2, 2), bonus));
+            case FORTUNE -> 4.0 * fortuneLuckGain(level, bonus, s.getLuck());
             case MISFORTUNE -> 4.0 * Math.min(s.getLuck() - ArmyLuck.MIN, SpellDamage.byLevel(level, 1, 2, 2));
             case MIRTH -> !unit.hasFixedZeroMorale() && s.getMorale() < ArmyMorale.MAX
                     ? SpellDamage.byLevel(level, 4, 8, 8) : 0;

@@ -40,11 +40,10 @@ class LuckTest {
     void luck_skill_and_collected_luck_add_up() {
         List<Stack> enemy = army(UnitCatalog.PIKEMAN);
 
-        assertThat(ArmyLuck.ratingOf(heroWithLuck(SkillLevel.BASIC), CollectedBonus.NONE, enemy))
-                .isEqualTo(1);
+        assertThat(ArmyLuck.ratingOf(heroWithLuck(SkillLevel.BASIC), CollectedBonus.NONE, enemy)).isOne();
         assertThat(ArmyLuck.ratingOf(heroWithLuck(SkillLevel.ADVANCED), new CollectedBonus(1, 0), enemy))
                 .isEqualTo(3);
-        assertThat(HeroCatalog.byName("Melodia").orElseThrow().luckBonus()).isEqualTo(1);
+        assertThat(HeroCatalog.byName("Melodia").orElseThrow().luckBonus()).isOne();
     }
 
     @Test

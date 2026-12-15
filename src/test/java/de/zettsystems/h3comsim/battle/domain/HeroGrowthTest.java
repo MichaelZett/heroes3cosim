@@ -91,7 +91,7 @@ class HeroGrowthTest {
         for (long seed = 0; seed < 20; seed++) {
             Hero battleMage = grow("Gird", 40, seed);
             assertThat(battleMage.spells()).as("Stronghold-Gilde nur bis Stufe 3")
-                    .allSatisfy(s -> assertThat(s.level()).isLessThanOrEqualTo(3));
+                    .isNotEmpty().allSatisfy(s -> assertThat(s.level()).isLessThanOrEqualTo(3));
             Hero wizard = grow("Solmyr", 30, seed);
             assertThat(wizard.spells()).allSatisfy(s -> {
                 assertThat(s.level()).isLessThanOrEqualTo(wizard.maxSpellLevel());

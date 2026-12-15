@@ -6,7 +6,7 @@ export default function HeroSummary({ hero }: Readonly<{ hero: HeroDto }>) {
   const { t } = useTranslation();
   const skills = (Object.entries(hero.skills) as [SecondarySkill, SkillLevel][])
     .filter(([, level]) => level !== 'NONE')
-    .map(([skill, level]) => `${t(`secondarySkill.${skill}`)} ${t(`army.skillLevel${level}`)}`)
+    .map(([skill, level]) => [t(`secondarySkill.${skill}`), t(`army.skillLevel${level}`)].join(' '))
     .join(', ');
   const spells = (hero.spells ?? []).map((spell) => t(`spell.${spell}`)).join(', ');
   const artifacts = (hero.artifacts ?? []).join(', ');

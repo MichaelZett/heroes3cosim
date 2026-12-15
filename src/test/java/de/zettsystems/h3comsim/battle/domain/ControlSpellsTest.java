@@ -5,7 +5,7 @@ import de.zettsystems.h3comsim.battle.domain.events.ListEventCollector;
 import de.zettsystems.h3comsim.battle.domain.events.Side;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -80,8 +80,8 @@ class ControlSpellsTest {
         assertThat(ControlSpells.sacrificeAmount(SkillLevel.EXPERT, 2, peasants)).isEqualTo(1300);
         List<HeroSpellcasting.Cast> casts = ControlSpells.candidates(HeroCatalog.SORSHA, Side.ATTACKER,
                 Spell.SACRIFICE, SkillLevel.EXPERT, setup);
-        assertThat(casts).anyMatch(c -> c.affected().equals(List.of(peasants, angels)));
-        assertThat(casts).noneMatch(c -> c.affected().getFirst() == angels && c.affected().get(1) == angels);
+        assertThat(casts).anyMatch(c -> c.affected().equals(List.of(peasants, angels)))
+                .noneMatch(c -> c.affected().getFirst() == angels && c.affected().get(1) == angels);
     }
 
     @Test
@@ -184,9 +184,9 @@ class ControlSpellsTest {
         List<BattleEvent> events = fight(setup);
 
         assertThat(events).anyMatch(e -> e instanceof BattleEvent.SpellHit h && h.spell() == Spell.SACRIFICE
-                && h.killed() == 200);
-        assertThat(events).anyMatch(e -> e instanceof BattleEvent.SpellHit h && h.spell() == Spell.SACRIFICE
-                && h.healed() > 0);
+                && h.killed() == 200)
+                .anyMatch(e -> e instanceof BattleEvent.SpellHit h && h.spell() == Spell.SACRIFICE
+                        && h.healed() > 0);
         assertThat(setup.hasFreeCorpse(peasants)).isFalse();
     }
 
@@ -214,9 +214,9 @@ class ControlSpellsTest {
         List<BattleEvent> events = fight(setup);
 
         assertThat(events).anyMatch(e -> e instanceof BattleEvent.SpellHit h && h.spell() == Spell.BERSERK
-                && !h.resisted());
-        assertThat(events).anyMatch(e -> e instanceof BattleEvent.Melee m && m.actor() == Side.DEFENDER
-                && m.target() == Side.DEFENDER);
+                && !h.resisted())
+                .anyMatch(e -> e instanceof BattleEvent.Melee m && m.actor() == Side.DEFENDER
+                        && m.target() == Side.DEFENDER);
     }
 
     @Test
@@ -253,7 +253,7 @@ class ControlSpellsTest {
     }
 
     private static Hero mage(Spell spell, SecondarySkill school) {
-        Map<SecondarySkill, SkillLevel> skills = new HashMap<>(Map.of(SecondarySkill.WISDOM, SkillLevel.EXPERT));
+        Map<SecondarySkill, SkillLevel> skills = new EnumMap<>(Map.of(SecondarySkill.WISDOM, SkillLevel.EXPERT));
         skills.put(school, SkillLevel.EXPERT);
         return HeroCatalog.SORSHA.withBuild(0, 0, 4, 20, skills).withSpellbook(Set.of(spell));
     }

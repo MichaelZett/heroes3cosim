@@ -32,7 +32,7 @@ export default function MatrixConfigPage() {
 
   const runMatrix = useRunMatrix((report, request) => {
     loadReport(report, request);
-    navigate('/matrix/result');
+    void navigate('/matrix/result');
   });
 
   const visibleUnits = useMemo(() => {

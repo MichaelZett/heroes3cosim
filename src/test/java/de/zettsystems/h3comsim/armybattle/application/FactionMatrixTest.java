@@ -34,6 +34,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Supplier;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 /**
  * Empirische Faction-vs-Faction-Matrix: rennt jede Wochenproduktions-Composition gegen jede,
  * über mehrere Seeds und mit getauschten Seiten. Läuft mit beiden Solvern (Greedy, Strategic),
@@ -68,6 +70,11 @@ class FactionMatrixTest {
         long t1 = System.currentTimeMillis();
         Map<String, AggregatedPair> strategic = runMatrix(presetByFaction, StrategicAutoSolver::new);
         long tStrategic = System.currentTimeMillis() - t1;
+
+        // Ein Lauf, der im Pool mit einer Exception abbricht, zählt nicht mit: jedes Paar muss
+        // alle Seeds in beiden Richtungen durchbekommen haben.
+        assertThat(greedy.values()).allSatisfy(p -> assertThat(p.totalSims()).isEqualTo(2 * SEEDS_PER_PAIR));
+        assertThat(strategic.values()).allSatisfy(p -> assertThat(p.totalSims()).isEqualTo(2 * SEEDS_PER_PAIR));
 
         String report = renderComparison(greedy, strategic, tGreedy, tStrategic);
         Path reportsDir = Path.of("build", "reports");

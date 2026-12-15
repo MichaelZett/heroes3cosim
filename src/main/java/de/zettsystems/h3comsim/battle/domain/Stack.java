@@ -440,7 +440,7 @@ public class Stack {
         // Ein Fortune-Spezialist gibt immer +3 (amount), sonst +1/2.
         int fortuneLuck = fortune == null ? 0 : Math.max(fortune.byLevel(1, 2, 2), fortune.amount());
         int clover = commander == null ? 0 : terrainLuck;
-        int luck = Math.clamp(armyLuck + clover + fortuneLuck - spellValue(Spell.MISFORTUNE, 1, 2, 2),
+        int luck = Math.clamp((long) armyLuck + clover + fortuneLuck - spellValue(Spell.MISFORTUNE, 1, 2, 2),
                 ArmyLuck.MIN, ArmyLuck.MAX);
         if (cursedGround || noLuck) {
             return 0;

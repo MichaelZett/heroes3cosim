@@ -36,7 +36,7 @@ class HeroSpellTest {
         assertThat(novice.canLearn(Spell.FIREBALL)).isFalse();
         assertThat(novice.canLearn(Spell.FRENZY)).as("nur für Kreaturen").isFalse();
         Set<Spell> tooHigh = Set.of(Spell.IMPLOSION);
-        assertThatThrownBy(() -> assertThat(novice.withSpellbook(tooHigh)).isNotNull())
+        assertThatThrownBy(() -> novice.withSpellbook(tooHigh))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("cannot learn IMPLOSION");
 
@@ -57,7 +57,7 @@ class HeroSpellTest {
     void mana_spell_power_sorcery_and_resistance() {
         assertThat(mage(0, 3, Map.of()).maxMana()).isEqualTo(30);
         assertThat(mage(0, 3, Map.of(SecondarySkill.INTELLIGENCE, SkillLevel.ADVANCED)).maxMana()).isEqualTo(45);
-        assertThat(mage(0, 3, Map.of()).spellPower()).as("mindestens 1").isEqualTo(1);
+        assertThat(mage(0, 3, Map.of()).spellPower()).as("mindestens 1").isOne();
         assertThat(mage(0, 1, Map.of(SecondarySkill.SORCERY, SkillLevel.EXPERT)).sorceryPercent()).isEqualTo(15);
         assertThat(mage(0, 1, Map.of(SecondarySkill.RESISTANCE, SkillLevel.EXPERT)).resistancePercent()).isEqualTo(20);
     }
@@ -237,7 +237,7 @@ class HeroSpellTest {
                 .filter(BattleEvent.HeroSpell.class::isInstance).map(BattleEvent.HeroSpell.class::cast).toList();
         assertThat(casts).hasSize(4);
         assertThat(casts).extracting(BattleEvent.HeroSpell::manaLeft).containsExactly(15, 10, 5, 0);
-        assertThat(casts.size()).isLessThanOrEqualTo(result.turnsTaken());
+        assertThat(casts).hasSizeLessThanOrEqualTo(result.turnsTaken());
         List<BattleEvent.SpellHit> hits = collector.events().stream()
                 .filter(BattleEvent.SpellHit.class::isInstance).map(BattleEvent.SpellHit.class::cast).toList();
         // Magic Arrow mit Power 2 auf Basic: 2 × 10 + 10.
@@ -406,8 +406,7 @@ class HeroSpellTest {
         assertThat(hits).anySatisfy(h -> {
             assertThat(h.spell()).isEqualTo(Spell.ANIMATE_DEAD);
             assertThat(h.healed()).isPositive();
-        });
-        assertThat(hits).anySatisfy(h -> assertThat(h.spell()).isEqualTo(Spell.CURE));
+        }).anySatisfy(h -> assertThat(h.spell()).isEqualTo(Spell.CURE));
         // Basic Resistance des Angreifer-Helden: 5 %, und jeder Wurf fällt hier auf 0.
         assertThat(hits).filteredOn(h -> h.spell() == Spell.LIGHTNING_BOLT).isNotEmpty().allSatisfy(h -> {
             assertThat(h.resisted()).isTrue();

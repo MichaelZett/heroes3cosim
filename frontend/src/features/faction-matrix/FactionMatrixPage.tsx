@@ -228,7 +228,7 @@ export default function FactionMatrixPage() {
                 : t('factionMatrix.noTerrain'),
               elapsed: (report.elapsedMs / 1000).toFixed(1),
             })}
-            {report.magicTerrain && ` · ${t(`magicTerrain.${report.magicTerrain}`)}`}
+            {report.magicTerrain && <> · {t(`magicTerrain.${report.magicTerrain}`)}</>}
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {report.matrices.map((matrix) => (

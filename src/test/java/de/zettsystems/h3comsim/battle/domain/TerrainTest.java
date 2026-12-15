@@ -42,12 +42,12 @@ class TerrainTest {
 
     @Test
     void holy_ground_and_evil_fog_move_the_morale_of_good_and_evil_creatures() {
-        assertThat(moraleShift(UnitCatalog.PIKEMAN, MagicTerrain.HOLY_GROUND)).isEqualTo(1);
+        assertThat(moraleShift(UnitCatalog.PIKEMAN, MagicTerrain.HOLY_GROUND)).isOne();
         assertThat(moraleShift(UnitCatalog.IMP, MagicTerrain.HOLY_GROUND)).isEqualTo(-1);
         assertThat(moraleShift(UnitCatalog.GOBLIN, MagicTerrain.HOLY_GROUND)).isZero();
         assertThat(moraleShift(UnitCatalog.SKELETON, MagicTerrain.HOLY_GROUND)).as("Untote bleiben bei 0").isZero();
         assertThat(moraleShift(UnitCatalog.PIKEMAN, MagicTerrain.EVIL_FOG)).isEqualTo(-1);
-        assertThat(moraleShift(UnitCatalog.IMP, MagicTerrain.EVIL_FOG)).isEqualTo(1);
+        assertThat(moraleShift(UnitCatalog.IMP, MagicTerrain.EVIL_FOG)).isOne();
     }
 
     private static int moraleShift(Unit unit, MagicTerrain magic) {

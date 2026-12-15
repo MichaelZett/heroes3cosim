@@ -30,7 +30,7 @@ class BallistaSpellsTest {
 
         Stack enemyBallista = Objects.requireNonNull(setup.working(Side.DEFENDER, WarMachine.BALLISTA));
         enemyBallista.applySpell(Spell.CURSE, SkillLevel.ADVANCED, 5, 0);
-        assertThat(BallistaSpells.roll(enemyBallista, new Random(1))).isEqualTo(1);
+        assertThat(BallistaSpells.roll(enemyBallista, new Random(1))).isOne();
         assertThat(BallistaSpells.attackBonus(null, pikemen(setup))).isZero();
     }
 
@@ -65,7 +65,7 @@ class BallistaSpellsTest {
         assertThat(BallistaSpells.luck(ballista, 0)).isZero();
         ballista.applySpell(Spell.FORTUNE, SkillLevel.ADVANCED, 5, 0);
         assertThat(BallistaSpells.luck(ballista, 0)).isEqualTo(2);
-        assertThat(BallistaSpells.luck(null, 1)).isEqualTo(1);
+        assertThat(BallistaSpells.luck(null, 1)).isOne();
     }
 
     @Test

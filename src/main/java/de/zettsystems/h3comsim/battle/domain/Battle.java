@@ -19,6 +19,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
+// Battle ist der Ablauf des Kampfs und führt die Teilregeln (Zauber, Moral, Belagerung, Maschinen,
+// Felder ...) zusammen; die vielen Abhängigkeiten sind seine Aufgabe, nicht ein Zeichen fehlender Trennung.
+@SuppressWarnings("java:S6539")
 public final class Battle {
 
     /**
@@ -316,7 +319,7 @@ public final class Battle {
                 events.emit(new BattleEvent.Summon(side, spell, clone.getCount(), snapshot(clone)));
             }
             case SACRIFICE -> {
-                Stack victim = cast.affected().get(0);
+                Stack victim = cast.affected().getFirst();
                 Stack receiver = cast.affected().get(1);
                 int amount = ControlSpells.sacrificeAmount(cast.level(), power, victim);
                 int sacrificed = victim.getCount();

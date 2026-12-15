@@ -31,7 +31,7 @@ class ArtifactTest {
                 .isEqualTo(new Artifact.Stats(parts.attack() + 6, parts.defense() + 6, parts.power() + 6,
                         parts.knowledge() + 6));
         assertThat(Arrays.stream(Artifact.values()).filter(Artifact::isCombination))
-                .allMatch(combo -> combo.rarity() == Artifact.Rarity.RELIC);
+                .isNotEmpty().allMatch(combo -> combo.rarity() == Artifact.Rarity.RELIC);
     }
 
     private static Artifact.Stats sum(List<Artifact> artifacts) {
@@ -318,7 +318,7 @@ class ArtifactTest {
                 .findFirst().orElseThrow();
         assertThat(first).isInstanceOfSatisfying(BattleEvent.Shoot.class, shot -> {
             assertThat(shot.actor()).isEqualTo(Side.ATTACKER);
-            assertThat(shot.distance()).isEqualTo(1);
+            assertThat(shot.distance()).isOne();
         });
     }
 

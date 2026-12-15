@@ -69,8 +69,9 @@ async function awaitJob<R>(
     if (snap.status === 'FAILED') {
       throw new Error(snap.error ?? 'Experiment failed');
     }
-    await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
-    snap = await poll(snap.jobId);
+    // Polling: jede Abfrage wartet bewusst auf die vorige, parallel ergäbe keinen Sinn.
+    await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS)); // NOSONAR typescript:S9382
+    snap = await poll(snap.jobId); // NOSONAR typescript:S9382
   }
 }
 

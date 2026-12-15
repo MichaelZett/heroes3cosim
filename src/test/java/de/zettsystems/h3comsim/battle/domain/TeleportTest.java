@@ -5,7 +5,7 @@ import de.zettsystems.h3comsim.battle.domain.events.ListEventCollector;
 import de.zettsystems.h3comsim.battle.domain.events.Side;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -39,7 +39,7 @@ class TeleportTest {
         assertThat(cast).isNotNull();
         assertThat(cast.spell()).isEqualTo(Spell.TELEPORT);
         Hex destination = Objects.requireNonNull(Teleport.destination(pikemen, cast.level(), setup));
-        assertThat(setup.stacksOf(Side.DEFENDER).getFirst().distanceTo(destination)).isEqualTo(1);
+        assertThat(setup.stacksOf(Side.DEFENDER).getFirst().distanceTo(destination)).isOne();
         assertThat(HeroSpellcasting.decide(setup.heroOf(Side.ATTACKER), Side.ATTACKER, 50, setup, 0, null))
                 .as("ohne Stack am Zug kein Teleport").isNull();
     }
@@ -112,7 +112,7 @@ class TeleportTest {
     }
 
     private static Hero mage(SkillLevel water) {
-        Map<SecondarySkill, SkillLevel> skills = new HashMap<>(Map.of(SecondarySkill.WISDOM, SkillLevel.BASIC));
+        Map<SecondarySkill, SkillLevel> skills = new EnumMap<>(Map.of(SecondarySkill.WISDOM, SkillLevel.BASIC));
         if (water != null) {
             skills.put(SecondarySkill.WATER_MAGIC, water);
         }

@@ -96,7 +96,7 @@ class HeroAndTownTest {
         BattleEvent.BattleStart start = start(simulation);
         assertThat(start.defenderHero()).isNull();
         assertThat(Objects.requireNonNull(start.siege()).town()).isEqualTo(Faction.INFERNO);
-        assertThat(simulation.events()).anyMatch(e -> e instanceof BattleEvent.TowerShot);
+        assertThat(simulation.events()).anyMatch(BattleEvent.TowerShot.class::isInstance);
     }
 
     @Test

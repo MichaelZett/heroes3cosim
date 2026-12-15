@@ -24,7 +24,7 @@ class FactionMatrixRequestTest {
         assertThat(request.factions()).hasSize(9).doesNotContain(Faction.NEUTRAL);
         assertThat(request.solvers()).containsExactlyInAnyOrder(SolverKind.values());
         assertThat(request.seedsPerPair()).isEqualTo(10);
-        assertThat(request.weeks()).isEqualTo(1);
+        assertThat(request.weeks()).isOne();
         assertThat(request.heroes()).isTrue();
         assertThat(request.totalSims()).isEqualTo(81 * 10 * 2);
     }

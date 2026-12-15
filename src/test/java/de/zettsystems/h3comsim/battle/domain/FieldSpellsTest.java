@@ -7,7 +7,7 @@ import de.zettsystems.h3comsim.battle.domain.events.Side;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -235,7 +235,7 @@ class FieldSpellsTest {
     }
 
     private static Hero mage(Spell spell) {
-        Map<SecondarySkill, SkillLevel> skills = new HashMap<>(Map.of(SecondarySkill.WISDOM, SkillLevel.EXPERT,
+        Map<SecondarySkill, SkillLevel> skills = new EnumMap<>(Map.of(SecondarySkill.WISDOM, SkillLevel.EXPERT,
                 SecondarySkill.FIRE_MAGIC, SkillLevel.EXPERT, SecondarySkill.EARTH_MAGIC, SkillLevel.EXPERT));
         return HeroCatalog.SORSHA.withBuild(0, 0, 6, 20, skills).withSpellbook(Set.of(spell));
     }

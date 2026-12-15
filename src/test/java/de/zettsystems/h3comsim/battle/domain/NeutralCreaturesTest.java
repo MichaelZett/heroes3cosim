@@ -81,7 +81,7 @@ class NeutralCreaturesTest {
         led.assignCommander(HeroCatalog.SORSHA);
         Stack leaderless = new Stack(UnitCatalog.HALFLING, 10, new Hex(0, 5));
 
-        assertThat(led.getLuck()).isEqualTo(1);
+        assertThat(led.getLuck()).isOne();
         assertThat(leaderless.getLuck()).isZero();
     }
 
@@ -120,7 +120,7 @@ class NeutralCreaturesTest {
                     e -> e instanceof BattleEvent.Fear f && f.actor() == Side.ATTACKER);
             undeadFears += count(fight(seed, new Stack(UnitCatalog.MUMMY, 100, new Hex(0, 5), Side.ATTACKER, 0),
                     new Stack(UnitCatalog.AZURE_DRAGON, 1, new Hex(13, 5), Side.DEFENDER, 0), null),
-                    e -> e instanceof BattleEvent.Fear);
+                    BattleEvent.Fear.class::isInstance);
         }
         assertThat(livingFears).isPositive();
         assertThat(undeadFears).isZero();

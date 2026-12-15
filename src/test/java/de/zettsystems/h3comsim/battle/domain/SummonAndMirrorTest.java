@@ -56,14 +56,14 @@ class SummonAndMirrorTest {
         List<BattleEvent.Summon> summons = events(collector, BattleEvent.Summon.class);
         assertThat(summons).isNotEmpty();
         assertThat(summons.getFirst().count()).isEqualTo(4);
-        assertThat(summons.getFirst().stack().slot()).isEqualTo(1);
+        assertThat(summons.getFirst().stack().slot()).isOne();
         assertThat(summons.getFirst().stack().unitName()).isEqualTo("Earth Elemental");
         assertThat(setup.attackerStacks()).hasSize(2);
         Stack elementals = setup.attackerStacks().get(1);
         assertThat(elementals.isSummoned()).isTrue();
         assertThat(result.attackerSurvivors()).isEqualTo(pikemen.getCount());
         if (summons.size() > 1) {
-            assertThat(summons.get(1).stack().slot()).as("dieselbe Art verstärkt denselben Stack").isEqualTo(1);
+            assertThat(summons.get(1).stack().slot()).as("dieselbe Art verstärkt denselben Stack").isOne();
         }
         // Die Elementare (Speed 4) ziehen noch vor dem zweiten Zug der Pikeniere — in derselben Runde.
         List<BattleEvent> all = collector.events();
@@ -122,7 +122,7 @@ class SummonAndMirrorTest {
 
         List<BattleEvent.Summon> summons = events(collector, BattleEvent.Summon.class);
         assertThat(summons).hasSizeGreaterThan(1)
-                .allSatisfy(s -> assertThat(s.stack().slot()).isEqualTo(1));
+                .allSatisfy(s -> assertThat(s.stack().slot()).isOne());
         assertThat(setup.attackerStacks()).hasSize(2);
     }
 
@@ -177,7 +177,7 @@ class SummonAndMirrorTest {
         new Battle(new Random(6), new GreedyAutoSolver(), collector).simulate(setup);
 
         BattleEvent.Summon summon = events(collector, BattleEvent.Summon.class).getFirst();
-        assertThat(summon.stack().slot()).isEqualTo(1);
+        assertThat(summon.stack().slot()).isOne();
         assertThat(summon.count()).isEqualTo(4);
         assertThat(setup.attackerStacks()).hasSize(2);
     }

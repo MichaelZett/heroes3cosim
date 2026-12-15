@@ -130,6 +130,17 @@ function applyEvent(stacks: Map<string, SideState>, event: BattleEvent): void {
     case 'DeathStare':
     case 'Thunderbolts':
     case 'Retaliation':
+    case 'Resurrection':
+    case 'RaiseDemons':
+    case 'BallistaShot':
+    case 'FirstAid':
+    case 'SpellCast':
+    case 'SpellHit':
+    case 'Dispel':
+    case 'TowerShot':
+    case 'MoatDamage':
+    case 'AcidBreath':
+    case 'FieldTrigger':
       snapshotInto(stacks, event.targetAfter);
       return;
     case 'FireShield':
@@ -150,19 +161,6 @@ function applyEvent(stacks: Map<string, SideState>, event: BattleEvent): void {
       );
       return;
     }
-    case 'Resurrection':
-    case 'RaiseDemons':
-    case 'BallistaShot':
-    case 'FirstAid':
-    case 'SpellCast':
-    case 'SpellHit':
-    case 'Dispel':
-    case 'TowerShot':
-    case 'MoatDamage':
-    case 'AcidBreath':
-    case 'FieldTrigger':
-      snapshotInto(stacks, event.targetAfter);
-      return;
     default:
       // Marker-Events (Wait, TwoBlows, TwoShots, GoodMorale, BadMorale, Fear, LuckyStrike, TacticsPhase, HeroSpell, Petrifying, Cursing,
       // Poisoning, Diseasing, Aging, BattleStart, BattleEnd) — kein Grid-State.

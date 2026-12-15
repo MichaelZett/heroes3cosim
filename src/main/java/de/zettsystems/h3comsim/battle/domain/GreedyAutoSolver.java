@@ -106,7 +106,7 @@ public final class GreedyAutoSolver implements AutoSolver {
         }
         return alive.stream()
                 .min(Comparator
-                        .comparingInt((Stack o) -> active.distanceTo(o))
+                        .<Stack>comparingInt(active::distanceTo)
                         .thenComparingInt(Stack::slot))
                 .orElseThrow();
     }

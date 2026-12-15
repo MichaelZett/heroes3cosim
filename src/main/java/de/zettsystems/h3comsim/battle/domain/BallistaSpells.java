@@ -80,8 +80,7 @@ final class BallistaSpells {
             case PRAYER -> 5.0 * (SpellDamage.byLevel(level, 2, 4, 4) + bonus);
             case SLAYER -> 5.0 * (SLAYER_ATTACK + bonus) * slayerShare(level, ballista, setup);
             // Wie bei Kreaturen: je Glückspunkt rund 4 % mehr Schaden (Chance 1/24 auf doppelten Grundschaden).
-            case FORTUNE -> 4.0 * Math.min(ArmyLuck.MAX - ballista.getLuck(),
-                    Math.max(SpellDamage.byLevel(level, 1, 2, 2), bonus));
+            case FORTUNE -> 4.0 * HeroSpellcasting.fortuneLuckGain(level, bonus, ballista.getLuck());
             case MISFORTUNE -> 4.0 * Math.min(ballista.getLuck() - ArmyLuck.MIN, SpellDamage.byLevel(level, 1, 2, 2));
             default -> 0;
         };

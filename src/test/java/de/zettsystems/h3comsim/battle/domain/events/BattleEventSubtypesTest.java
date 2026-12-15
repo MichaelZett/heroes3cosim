@@ -39,7 +39,7 @@ class BattleEventSubtypesTest {
         assertThat(event.attacker()).isSameAs(ATTACKER_SNAP);
         assertThat(event.defender()).isSameAs(DEFENDER_SNAP);
         assertThat(event.stacks()).containsExactly(ATTACKER_SNAP, DEFENDER_SNAP);
-        assertThat(event.attackerMorale()).isEqualTo(1);
+        assertThat(event.attackerMorale()).isOne();
         assertThat(event.defenderMorale()).isEqualTo(-2);
     }
 
@@ -54,7 +54,7 @@ class BattleEventSubtypesTest {
         assertThat(move.actorSlot()).isZero();
         assertThat(move.fromQ()).isZero();
         assertThat(move.fromR()).isEqualTo(5);
-        assertThat(move.toQ()).isEqualTo(1);
+        assertThat(move.toQ()).isOne();
         assertThat(move.toR()).isEqualTo(5);
         assertThat(move.path()).hasSize(2);
     }
@@ -174,7 +174,7 @@ class BattleEventSubtypesTest {
         BattleEvent.Rebirth rebirth =
                 new BattleEvent.Rebirth(Side.ATTACKER, 0, 1, ATTACKER_SNAP);
 
-        assertThat(rebirth.restoredCount()).isEqualTo(1);
+        assertThat(rebirth.restoredCount()).isOne();
         assertThat(rebirth.actorAfter()).isSameAs(ATTACKER_SNAP);
     }
 

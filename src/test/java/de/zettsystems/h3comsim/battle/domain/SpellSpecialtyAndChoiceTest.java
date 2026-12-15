@@ -34,13 +34,13 @@ class SpellSpecialtyAndChoiceTest {
         HeroSpecialty haste = new HeroSpecialty.UniqueSpell(Spell.HASTE);
         assertThat(haste.spellEffectBonus(Spell.HASTE, 1, UnitCatalog.PIKEMAN)).isEqualTo(3);
         assertThat(haste.spellEffectBonus(Spell.HASTE, 1, UnitCatalog.MAGI)).isEqualTo(2);
-        assertThat(haste.spellEffectBonus(Spell.HASTE, 1, UnitCatalog.CHAMPION)).isEqualTo(1);
+        assertThat(haste.spellEffectBonus(Spell.HASTE, 1, UnitCatalog.CHAMPION)).isOne();
         assertThat(haste.spellEffectBonus(Spell.HASTE, 1, UnitCatalog.ANGEL)).isZero();
         assertThat(haste.spellEffectBonus(Spell.SLOW, 1, UnitCatalog.PIKEMAN)).isZero();
 
         HeroSpecialty slayer = new HeroSpecialty.UniqueSpell(Spell.SLAYER);
         assertThat(slayer.spellEffectBonus(Spell.SLAYER, 1, UnitCatalog.PIKEMAN)).isEqualTo(4);
-        assertThat(slayer.spellEffectBonus(Spell.SLAYER, 1, UnitCatalog.MAGI)).isEqualTo(1);
+        assertThat(slayer.spellEffectBonus(Spell.SLAYER, 1, UnitCatalog.MAGI)).isOne();
         assertThat(slayer.spellEffectBonus(Spell.SLAYER, 1, UnitCatalog.CHAMPION)).isZero();
         assertThat(new HeroSpecialty.UniqueSpell(Spell.FORTUNE).spellEffectBonus(Spell.FORTUNE, 1, UnitCatalog.ANGEL))
                 .isEqualTo(3);
@@ -90,7 +90,7 @@ class SpellSpecialtyAndChoiceTest {
                 .isEqualTo(MageGuild.firstLevel(Faction.TOWER));
         assertThat(Arrays.stream(Faction.values()).map(HeroCatalog::defaultFor)
                 .flatMap(java.util.Optional::stream))
-                .as("Standardhelden ohne Startzauber").allSatisfy(h -> assertThat(h.spells()).isEmpty());
+                .as("Standardhelden ohne Startzauber").isNotEmpty().allSatisfy(h -> assertThat(h.spells()).isEmpty());
     }
 
     @Test

@@ -43,7 +43,7 @@ class MoraleInBattleTest {
         // 41 liegt unter der Schwelle 42 für Moral -1: der Stack friert ein.
         ListEventCollector collector = runIdleBattle(new ScriptedRandom(41), -1);
 
-        assertThat(count(collector, BattleEvent.BadMorale.class)).isEqualTo(1);
+        assertThat(count(collector, BattleEvent.BadMorale.class)).isOne();
         // Eingefroren heisst: keine Aktion, auch keine ersatzweise Verteidigung. Die erste Runde
         // besteht deshalb nur aus dem Marker und dem Zug der Gegenseite.
         assertThat(collector.events().subList(1, 3)).satisfiesExactly(
@@ -65,12 +65,10 @@ class MoraleInBattleTest {
     void the_freeze_chance_follows_the_manual_table() {
         // -1 -> 4.2 %, -2 -> 8.3 %, -3 -> 12.5 %. Geprüft am jeweils letzten Wert, der noch
         // trifft, und am ersten, der es nicht mehr tut.
-        assertThat(count(runIdleBattle(new ScriptedRandom(82), -2), BattleEvent.BadMorale.class))
-                .isEqualTo(1);
+        assertThat(count(runIdleBattle(new ScriptedRandom(82), -2), BattleEvent.BadMorale.class)).isOne();
         assertThat(count(runIdleBattle(new ScriptedRandom(83), -2), BattleEvent.BadMorale.class))
                 .isZero();
-        assertThat(count(runIdleBattle(new ScriptedRandom(124), -3), BattleEvent.BadMorale.class))
-                .isEqualTo(1);
+        assertThat(count(runIdleBattle(new ScriptedRandom(124), -3), BattleEvent.BadMorale.class)).isOne();
         assertThat(count(runIdleBattle(new ScriptedRandom(125), -3), BattleEvent.BadMorale.class))
                 .isZero();
     }
@@ -79,7 +77,7 @@ class MoraleInBattleTest {
     void positive_morale_grants_a_second_action() {
         ListEventCollector collector = runIdleBattle(new ScriptedRandom(41), 1);
 
-        assertThat(count(collector, BattleEvent.GoodMorale.class)).isEqualTo(1);
+        assertThat(count(collector, BattleEvent.GoodMorale.class)).isOne();
         // Marker, dann die zweite Aktion: Defend, Marker, Defend.
         assertThat(collector.events().subList(1, 4)).satisfiesExactly(
                 e -> assertThat(e).isInstanceOf(BattleEvent.Defend.class),

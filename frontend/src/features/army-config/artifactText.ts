@@ -28,6 +28,6 @@ export function artifactText(artifact: ArtifactDto, t: TFunction): string {
     ] as const
   )
     .filter(([, v]) => v !== 0)
-    .map(([key, v]) => `${signed(v)} ${t(`army.primary.${key}`)}`);
+    .map(([key, v]) => [signed(v), t(`army.primary.${key}`)].join(' '));
   return [...stats, ...artifact.effects.map((e) => effectText(e, t))].join(', ');
 }

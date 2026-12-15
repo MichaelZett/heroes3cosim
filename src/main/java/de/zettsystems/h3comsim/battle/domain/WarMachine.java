@@ -35,15 +35,17 @@ import java.util.Set;
 @Schema(description = "Kriegsmaschine eines Helden. Das Katapult fehlt (nur Belagerung).", enumAsRef = true)
 public enum WarMachine {
     // Slots ab 20: die Kreaturen haben 0..6, beschworene Stacks folgen ab 7.
-    BALLISTA("Ballista", 10, 10, 250, 2, 3, 2500, 3, 20),
-    AMMO_CART("Ammo Cart", 0, 5, 100, 0, 0, 1000, 1, 21),
-    FIRST_AID_TENT("First Aid Tent", 0, 0, 75, 0, 0, 750, 9, 22),
+    // Stats: Angriff, Verteidigung, Lebenspunkte, Tempo 0; Combat: Schaden min–max, Nahkampf.
+    BALLISTA("Ballista", new Stats(10, 10, 250, 0), melee(2, 3), 2500, 3, 20),
+    AMMO_CART("Ammo Cart", new Stats(0, 5, 100, 0), melee(0, 0), 1000, 1, 21),
+    FIRST_AID_TENT("First Aid Tent", new Stats(0, 0, 75, 0), melee(0, 0), 750, 9, 22),
     // Nur bei Belagerungen, und dort hat jeder angreifende Held eines (Feld 120 des Spiels).
-    CATAPULT("Catapult", 10, 10, 1000, 0, 0, 0, 7, 23);
+    CATAPULT("Catapult", new Stats(10, 10, 1000, 0), melee(0, 0), 0, 7, 23);
 
     private static final Map<WarMachine, Unit> UNITS = units();
 
     private final String displayName;
+    // Primitive Felder statt der Records: Enums müssen unveränderlich sein (ErrorProne ImmutableEnumChecker).
     private final int attack;
     private final int defense;
     private final int health;
@@ -53,24 +55,27 @@ public enum WarMachine {
     private final int row;
     private final int slot;
 
-    WarMachine(String displayName, int attack, int defense, int health, int minDamage, int maxDamage, int cost,
-               int row, int slot) {
+    WarMachine(String displayName, Stats stats, Combat combat, int cost, int row, int slot) {
         this.displayName = displayName;
-        this.attack = attack;
-        this.defense = defense;
-        this.health = health;
-        this.minDamage = minDamage;
-        this.maxDamage = maxDamage;
+        this.attack = stats.attack();
+        this.defense = stats.defense();
+        this.health = stats.health();
+        this.minDamage = combat.minDamage();
+        this.maxDamage = combat.maxDamage();
         this.cost = cost;
         this.row = row;
         this.slot = slot;
+    }
+
+    private static Combat melee(int minDamage, int maxDamage) {
+        return new Combat(minDamage, maxDamage, 0, AttackType.HAND_TO_HAND);
     }
 
     private static Map<WarMachine, Unit> units() {
         Map<WarMachine, Unit> units = new EnumMap<>(WarMachine.class);
         for (WarMachine m : values()) {
             units.put(m, new Unit(m.displayName, new Stats(m.attack, m.defense, m.health, 0),
-                    new Combat(m.minDamage, m.maxDamage, 0, AttackType.HAND_TO_HAND), Movement.GROUND, m.cost,
+                    melee(m.minDamage, m.maxDamage), Movement.GROUND, m.cost,
                     Faction.NEUTRAL, 1, false, Set.of()));
         }
         return units;

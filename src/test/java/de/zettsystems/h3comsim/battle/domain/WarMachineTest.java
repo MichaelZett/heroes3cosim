@@ -54,8 +54,7 @@ class WarMachineTest {
         List<BattleEvent.BallistaShot> shots =
                 firstRoundShots(hero(4, Map.of(SecondarySkill.ARTILLERY, SkillLevel.EXPERT)));
 
-        assertThat(shots).hasSize(2);
-        assertThat(shots).allSatisfy(shot -> {
+        assertThat(shots).hasSize(2).allSatisfy(shot -> {
             assertThat(shot.damage()).isEqualTo(24);
             assertThat(shot.doubled()).isTrue();
         });
@@ -65,7 +64,7 @@ class WarMachineTest {
     void artillery_levels_set_shots_and_double_damage_chance() {
         Hero basic = hero(0, Map.of(SecondarySkill.ARTILLERY, SkillLevel.BASIC));
         Hero advanced = hero(0, Map.of(SecondarySkill.ARTILLERY, SkillLevel.ADVANCED));
-        assertThat(basic.ballistaShots()).isEqualTo(1);
+        assertThat(basic.ballistaShots()).isOne();
         assertThat(basic.artilleryDoubleDamagePercent()).isEqualTo(50);
         assertThat(advanced.ballistaShots()).isEqualTo(2);
         assertThat(advanced.artilleryDoubleDamagePercent()).isEqualTo(75);

@@ -90,7 +90,7 @@ class SpellEffectTest {
         pikemen.applySpell(Spell.FIRE_SHIELD, SkillLevel.ADVANCED, 6);
 
         assertThat(pikemen.getLuck()).isEqualTo(2);
-        assertThat(pikemen.getMorale()).isEqualTo(1);
+        assertThat(pikemen.getMorale()).isOne();
         pikemen.recordRetaliation();
         assertThat(pikemen.canRetaliate()).as("zweiter Gegenschlag dank Counterstrike").isTrue();
         assertThat(pikemen.fireShieldDamageFor(100)).isEqualTo(25);
@@ -170,11 +170,11 @@ class SpellEffectTest {
 
         List<BattleEvent.SpellCast> casts = collector.events().stream()
                 .filter(BattleEvent.SpellCast.class::isInstance).map(BattleEvent.SpellCast.class::cast).toList();
-        assertThat(casts).isNotEmpty();
-        assertThat(casts).allSatisfy(c -> assertThat(c.spell()).isEqualTo(Spell.BLOODLUST));
-        assertThat(casts).hasSizeLessThanOrEqualTo(CreatureSpellcasting.CASTS_PER_BATTLE);
+        assertThat(casts).isNotEmpty()
+                .allSatisfy(c -> assertThat(c.spell()).isEqualTo(Spell.BLOODLUST))
+                .hasSizeLessThanOrEqualTo(CreatureSpellcasting.CASTS_PER_BATTLE);
         // Wertvollster Nahkämpfer: 2 Behemoths (2 × 1500 Gold) vor 5 Ogre Magi (5 × 400).
-        assertThat(casts.getFirst().targetSlot()).isEqualTo(1);
+        assertThat(casts.getFirst().targetSlot()).isOne();
     }
 
     @Test

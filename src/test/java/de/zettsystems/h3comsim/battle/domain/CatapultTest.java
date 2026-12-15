@@ -51,7 +51,7 @@ class CatapultTest {
         assertThat(Catapult.hitPercent(WallPart.GATE, SkillLevel.ADVANCED)).isEqualTo(30);
         assertThat(Catapult.hitPercent(WallPart.KEEP, SkillLevel.BASIC)).isEqualTo(7);
         assertThat(Catapult.hitPercent(WallPart.LOWER_TOWER, SkillLevel.EXPERT)).isEqualTo(20);
-        assertThat(Catapult.shots(SkillLevel.BASIC)).isEqualTo(1);
+        assertThat(Catapult.shots(SkillLevel.BASIC)).isOne();
         assertThat(Catapult.shots(SkillLevel.ADVANCED)).isEqualTo(2);
 
         int[] none = new int[3];

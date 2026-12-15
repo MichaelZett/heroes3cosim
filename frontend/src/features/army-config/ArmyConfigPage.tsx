@@ -51,7 +51,7 @@ export default function ArmyConfigPage() {
 
   const simulate = useSimulateArmyBattle((sim, request) => {
     loadSimulation(sim, request);
-    navigate('/army/battle');
+    void navigate('/army/battle');
   });
 
   function heroByName(name: string | null): HeroDto | undefined {

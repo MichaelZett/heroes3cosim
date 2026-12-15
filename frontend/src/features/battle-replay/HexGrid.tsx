@@ -119,7 +119,7 @@ export default function HexGrid({ state, transitionMs }: Readonly<HexGridProps>)
             q={part.hex.q}
             r={part.hex.r}
             standing={part.health > 0}
-            label={`${t(`wallPart.${part.part}`)}: ${part.health}`}
+            label={[t(`wallPart.${part.part}`), part.health].join(': ')}
           />
         ) : null,
       )}

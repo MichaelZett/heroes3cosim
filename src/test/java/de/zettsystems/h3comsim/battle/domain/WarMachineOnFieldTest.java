@@ -138,7 +138,7 @@ class WarMachineOnFieldTest {
             assertThat(action).as(unit.name()).isInstanceOf(Action.MoveAndMelee.class);
             Action.MoveAndMelee move = (Action.MoveAndMelee) action;
             assertThat(move.target().unit().name()).isEqualTo("Ballista");
-            assertThat(move.destination().distanceTo(ballista)).isEqualTo(1);
+            assertThat(move.destination().distanceTo(ballista)).isOne();
         }
     }
 

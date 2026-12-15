@@ -123,10 +123,10 @@ class HeroPrimarySkillsTest {
                         .as("Standardheld für %s", faction)
                         .get()
                         .satisfies(hero -> assertThat(hero.faction()).isEqualTo(faction))
-                        .satisfies(hero -> assertThat(HeroCatalog.byName(hero.name())).contains(hero));
+                        .satisfies(hero -> assertThat(HeroCatalog.byName(hero.name())).hasValue(hero));
             }
         }
-        assertThat(HeroCatalog.defaultFor(Faction.STRONGHOLD)).contains(HeroCatalog.CRAG_HACK);
+        assertThat(HeroCatalog.defaultFor(Faction.STRONGHOLD)).hasValue(HeroCatalog.CRAG_HACK);
     }
 
     @Test

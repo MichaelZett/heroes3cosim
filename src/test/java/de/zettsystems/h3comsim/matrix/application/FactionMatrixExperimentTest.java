@@ -67,7 +67,7 @@ class FactionMatrixExperimentTest {
         List<FactionPairing> again = experiment.run(heroes, ProgressListener.NOOP).matrices().getFirst().pairings();
         FactionMatrixReport other = experiment.run(bare, ProgressListener.NOOP);
 
-        assertThat(again).isEqualTo(first);
+        assertThat(again).containsExactlyElementsOf(first);
         assertThat(other.weeks()).isEqualTo(2);
         assertThat(other.heroes()).isFalse();
         assertThat(other.terrain()).isEqualTo(Terrain.GRASS);

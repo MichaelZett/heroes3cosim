@@ -20,7 +20,7 @@ export default function ConfigPage() {
 
   const simulate = useSimulateBattle((sim, request) => {
     loadSimulation(sim, request);
-    navigate('/battle');
+    void navigate('/battle');
   });
 
   function handleSubmit(e: SyntheticEvent) {
