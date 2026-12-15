@@ -1,5 +1,9 @@
 # heroes3-combat-simulator
 
+[![Build](https://github.com/MichaelZett/heroes3cosim/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/MichaelZett/heroes3cosim/actions/workflows/ci.yml?query=branch%3Amaster)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=MichaelZett_heroes3cosim&metric=alert_status)](https://sonarcloud.io/project/overview?id=MichaelZett_heroes3cosim)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=MichaelZett_heroes3cosim&metric=coverage)](https://sonarcloud.io/component_measures?id=MichaelZett_heroes3cosim&metric=coverage)
+
 Ein **Auto-Solver für taktische Kämpfe aus *Heroes of Might and Magic III***.
 Du wählst zwei Truppen, der Server simuliert den Kampf mit der gleichen
 Logik wie das Spiel und liefert Ergebnis plus vollständiges Replay zurück.

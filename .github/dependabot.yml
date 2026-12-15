@@ -1,0 +1,15 @@
+# Hält die GitHub Actions der Workflows aktuell, das Gegenstück zu `./gradlew dependencyUpdates`.
+# GitHubs eigene Actions laufen auf schwimmenden Major-Tags (@v7): Dependabot meldet genau die
+# Major-Sprünge. Fremde Actions sind per Commit-SHA gepinnt (die Version steht als Kommentar),
+# weil ihr Besitzer einen Tag verschieben kann; für sie schlägt Dependabot jedes Release vor und
+# schreibt SHA und Kommentar gemeinsam um. Alle Sprünge in einem wöchentlichen PR.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns:
+          - "*"

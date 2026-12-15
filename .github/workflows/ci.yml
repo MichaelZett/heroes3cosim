@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  checks: write
   pull-requests: write
   security-events: write
 
@@ -42,7 +41,7 @@ jobs:
           node-version: '22'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb  # v6.5.0
 
       - name: Build, test and static analysis
         run: ./gradlew build spotbugsMain spotbugsTest jacocoTestReport --no-daemon --stacktrace
@@ -53,12 +52,16 @@ jobs:
         if: env.SONAR_TOKEN != ''
         run: ./gradlew sonar --no-daemon --stacktrace
 
-      - name: Publish JUnit test results
+      # Zahlen, Fehlschläge und Dauer auf der Übersichtsseite des Laufs. annotate_only hält
+      # die Action von der Checks-API fern, deshalb reicht contents: read.
+      - name: Summarise test results
         if: always()
-        uses: mikepenz/action-junit-report@v6
+        uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce  # v6.7.1
         with:
           report_paths: 'build/test-results/test/TEST-*.xml'
-          check_name: 'JUnit'
+          annotate_only: true
+          detailed_summary: true
+          include_time_in_summary: true
 
       - name: Upload SpotBugs SARIF (main)
         if: always()
@@ -76,7 +79,7 @@ jobs:
 
       - name: JaCoCo PR coverage comment
         if: github.event_name == 'pull_request'
-        uses: madrapps/jacoco-report@v1
+        uses: madrapps/jacoco-report@e51ce1f46f7f8b5331593f935e59cbaf44b84920  # v1.8.0
         with:
           paths: build/reports/jacoco/test/jacocoTestReport.xml
           token: ${{ secrets.GITHUB_TOKEN }}
