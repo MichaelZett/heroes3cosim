@@ -4,7 +4,6 @@ import de.zettsystems.h3comsim.battle.domain.events.Side;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -24,29 +23,18 @@ public class BattleSetup {
     private static final Hex DEFAULT_ATTACKER_POSITION = new Hex(0, 5);
     private static final Hex DEFAULT_DEFENDER_POSITION = new Hex(14, 5);
 
-    private final List<Stack> attackerStacks;
-    private final List<Stack> defenderStacks;
+    private final Army attacker;
+    private final Army defender;
     private final Battlefield battlefield;
     private final @Nullable Siege siege;
     /** Das Feld je Seite mit den Mauern, zwischengespeichert bis zur nächsten Änderung der Belagerung. */
     private final Map<Side, Battlefield> siegeFields = new EnumMap<>(Side.class);
     private int siegeFieldsVersion = -1;
-    private final @Nullable Hero attackerHero;
-    private final @Nullable Hero defenderHero;
-    private final int attackerMorale;
-    private final int defenderMorale;
-    private final int attackerLuck;
-    private final int defenderLuck;
-    private final int attackerTactics;
-    private final int defenderTactics;
     /** Recanter's Cloak und Orb of Inhibition: höchste Zauberstufe für beide Helden. */
     private final int maxHeroSpellLevel;
     /** Hourglass of the Evil Hour und Spirit of Oppression bei einem der Helden. */
     private final boolean noLuck;
     private final boolean noPositiveMorale;
-    private final Map<Side, Set<WarMachine>> warMachines = new EnumMap<>(Side.class);
-    /** Die Maschinen als Stacks auf dem Feld; nicht Teil der Armeelisten. */
-    private final Map<Side, Map<WarMachine, Stack>> machineStacks = new EnumMap<>(Side.class);
     private boolean sodSpellCosts;
     private @Nullable Terrain terrain;
     private final FieldEffects fieldEffects = new FieldEffects();
@@ -54,9 +42,6 @@ public class BattleSetup {
     private final Set<Hex> removedObstacles = new HashSet<>();
     private int cachedEffectsVersion;
     private @Nullable MagicTerrain magicTerrain;
-    private final Map<Side, Integer> mana = new EnumMap<>(Side.class);
-    /** Je Seite die eine Elementar-Art, die beschworen werden darf, sobald die erste gerufen ist. */
-    private final Map<Side, Unit> summonedKind = new EnumMap<>(Side.class);
 
     public BattleSetup(Unit attackerUnit, int attackerCount,
                        Unit defenderUnit, int defenderCount) {
@@ -136,23 +121,22 @@ public class BattleSetup {
         if (attackerStacks.isEmpty() || defenderStacks.isEmpty()) {
             throw new IllegalArgumentException("Each side needs at least one stack");
         }
-        // Veränderlich nur für Beschwörungen ({@link #addSummoned}); nach außen unveränderliche Sichten.
-        this.attackerStacks = new ArrayList<>(attackerStacks);
-        this.defenderStacks = new ArrayList<>(defenderStacks);
+        List<Stack> attackers = new ArrayList<>(attackerStacks);
+        List<Stack> defenders = new ArrayList<>(defenderStacks);
         this.battlefield = Objects.requireNonNull(battlefield, "battlefield");
         this.siege = siege;
-        fitOnField(this.attackerStacks, battlefield);
-        fitOnField(this.defenderStacks, battlefield);
+        fitOnField(attackers, battlefield);
+        fitOnField(defenders, battlefield);
         Objects.requireNonNull(attackerBonus, "attackerBonus");
         Objects.requireNonNull(defenderBonus, "defenderBonus");
-        this.attackerHero = attackerHero;
-        this.defenderHero = defenderHero;
-        this.attackerMorale = ArmyMorale.ratingOf(this.attackerStacks, attackerHero, attackerBonus,
-                this.defenderStacks);
-        this.defenderMorale = ArmyMorale.ratingOf(this.defenderStacks, defenderHero, defenderBonus,
-                this.attackerStacks);
-        this.attackerLuck = ArmyLuck.ratingOf(attackerHero, attackerBonus, this.defenderStacks);
-        this.defenderLuck = ArmyLuck.ratingOf(defenderHero, defenderBonus, this.attackerStacks);
+        this.attacker = new Army(Side.ATTACKER, attackers, attackerHero,
+                ArmyMorale.ratingOf(attackers, attackerHero, attackerBonus, defenders),
+                ArmyLuck.ratingOf(attackerHero, attackerBonus, defenders),
+                tactics ? Tactics.columns(attackerHero, defenderHero) : 0);
+        this.defender = new Army(Side.DEFENDER, defenders, defenderHero,
+                ArmyMorale.ratingOf(defenders, defenderHero, defenderBonus, attackers),
+                ArmyLuck.ratingOf(defenderHero, defenderBonus, attackers),
+                tactics && siege == null ? Tactics.columns(defenderHero, attackerHero) : 0);
         Equipment attackerArtifacts = artifactsOf(attackerHero);
         Equipment defenderArtifacts = artifactsOf(defenderHero);
         this.maxHeroSpellLevel = Math.min(attackerArtifacts.maxSpellLevel(), defenderArtifacts.maxSpellLevel());
@@ -160,18 +144,12 @@ public class BattleSetup {
                 || defenderArtifacts.has(ArtifactEffect.NegateLuck.class);
         this.noPositiveMorale = attackerArtifacts.has(ArtifactEffect.NegateMorale.class)
                 || defenderArtifacts.has(ArtifactEffect.NegateMorale.class);
-        for (Side side : Side.values()) {
-            ArmyCommand command = commandOf(side);
-            side(side).forEach(stack -> stack.serveUnder(command));
-        }
-        mana.put(Side.ATTACKER, attackerHero == null ? 0 : attackerHero.maxMana());
-        mana.put(Side.DEFENDER, defenderHero == null ? 0 : defenderHero.maxMana());
-        this.attackerTactics = tactics ? Tactics.columns(attackerHero, defenderHero) : 0;
-        this.defenderTactics = tactics && siege == null ? Tactics.columns(defenderHero, attackerHero) : 0;
-        List<Stack> all = new ArrayList<>(this.attackerStacks);
-        all.addAll(this.defenderStacks);
-        Tactics.arrange(this.attackerStacks, Side.ATTACKER, attackerTactics, fieldFor(Side.ATTACKER), all);
-        Tactics.arrange(this.defenderStacks, Side.DEFENDER, defenderTactics, fieldFor(Side.ATTACKER), all);
+        attacker.assumeCommand(noLuck, noPositiveMorale);
+        defender.assumeCommand(noLuck, noPositiveMorale);
+        List<Stack> all = new ArrayList<>(attacker.stacks());
+        all.addAll(defender.stacks());
+        Tactics.arrange(attacker.stacks(), Side.ATTACKER, attacker.tactics(), fieldFor(Side.ATTACKER), all);
+        Tactics.arrange(defender.stacks(), Side.DEFENDER, defender.tactics(), fieldFor(Side.ATTACKER), all);
         if (siege != null && attackerHero != null) {
             placeMachines(Side.ATTACKER, Set.of());
         }
@@ -210,10 +188,9 @@ public class BattleSetup {
         }
         // Das Katapult hat jeder angreifende Held, aber nur bei einer Belagerung.
         copy.remove(WarMachine.CATAPULT);
-        if (siege != null && side == Side.ATTACKER && attackerHero != null) {
+        if (siege != null && side == Side.ATTACKER && attacker.hero() != null) {
             copy.add(WarMachine.CATAPULT);
         }
-        warMachines.put(side, copy);
         Map<WarMachine, Stack> placed = new EnumMap<>(WarMachine.class);
         for (WarMachine machine : copy) {
             Stack stack = new Stack(machine.unit(), 1, machine.hex(side, battlefield), side, machine.slot());
@@ -222,15 +199,12 @@ public class BattleSetup {
             stack.serveUnder(commandOf(side).forWarMachines());
             placed.put(machine, stack);
         }
-        machineStacks.put(side, placed);
-        if (copy.contains(WarMachine.AMMO_CART)) {
-            side(side).forEach(Stack::grantUnlimitedAmmo);
-        }
+        army(side).equip(copy, placed);
     }
 
     /** Kriegsmaschinen dieser Seite, leer ohne {@link #equip} — auch die schon zerstörten. */
     public Set<WarMachine> warMachinesOf(Side side) {
-        return Collections.unmodifiableSet(warMachines.getOrDefault(side, EnumSet.noneOf(WarMachine.class)));
+        return army(side).warMachines();
     }
 
     /**
@@ -253,9 +227,9 @@ public class BattleSetup {
     public BattleSetup ground(@Nullable Terrain terrain, @Nullable MagicTerrain magic) {
         this.terrain = terrain;
         this.magicTerrain = magic;
-        for (Side side : Side.values()) {
-            side(side).forEach(s -> s.assignGround(terrain, magic));
-            machinesOf(side).forEach(s -> s.assignGround(terrain, magic));
+        for (Army army : List.of(attacker, defender)) {
+            army.stacks().forEach(s -> s.assignGround(terrain, magic));
+            army.machines().forEach(s -> s.assignGround(terrain, magic));
         }
         return this;
     }
@@ -270,25 +244,23 @@ public class BattleSetup {
 
     /** Die Maschinen dieser Seite als Stacks auf dem Feld, auch die zerstörten. */
     public List<Stack> machinesOf(Side side) {
-        return List.copyOf(machineStacks.getOrDefault(side, Map.of()).values());
+        return army(side).machines();
     }
 
     /** Hat die Seite diese Maschine, und steht sie noch? */
     public boolean hasWorking(Side side, WarMachine machine) {
-        Stack stack = machineStacks.getOrDefault(side, Map.of()).get(machine);
-        return stack != null && stack.isAlive();
+        return army(side).working(machine) != null;
     }
 
     /** Die stehende Maschine dieser Art auf dieser Seite, oder {@code null}. */
     public @Nullable Stack working(Side side, WarMachine machine) {
-        Stack stack = machineStacks.getOrDefault(side, Map.of()).get(machine);
-        return stack != null && stack.isAlive() ? stack : null;
+        return army(side).working(machine);
     }
 
     /** Die stehende Maschine auf diesem Feld, oder {@code null}. */
     public @Nullable Stack machineAt(Hex hex) {
-        for (Map<WarMachine, Stack> placed : machineStacks.values()) {
-            for (Stack machine : placed.values()) {
+        for (Army army : List.of(attacker, defender)) {
+            for (Stack machine : army.machines()) {
                 if (machine.isAlive() && machine.occupies(hex)) {
                     return machine;
                 }
@@ -320,9 +292,7 @@ public class BattleSetup {
      * der Seite ab jetzt wieder (heroes.thelazy.net, <em>Ammo Cart</em>).
      */
     void machineHit(Stack machine) {
-        if (!machine.isAlive() && machine.unit().equals(WarMachine.AMMO_CART.unit())) {
-            stacksOf(machine.side()).forEach(Stack::revokeUnlimitedAmmo);
-        }
+        army(machine.side()).machineHit(machine);
     }
 
     /**
@@ -378,7 +348,7 @@ public class BattleSetup {
      * seinem Heimatgelände hatte (heroes.thelazy.net, <em>Quicksand</em>, <em>Land Mine</em>).
      */
     final boolean seesHidden(Side side) {
-        return side(side).stream().anyMatch(Stack::onNativeTerrain);
+        return army(side).stacks().stream().anyMatch(Stack::onNativeTerrain);
     }
 
     /** Entfernt ein natürliches Hindernis (Remove Obstacle). */
@@ -420,8 +390,8 @@ public class BattleSetup {
         }
         Set<Hex> occupied = new HashSet<>();
         Set<Hex> defenders = new HashSet<>();
-        attackerStacks.forEach(s -> occupied.addAll(s.hexes()));
-        for (Stack s : defenderStacks) {
+        attacker.stacks().forEach(s -> occupied.addAll(s.hexes()));
+        for (Stack s : defender.stacks()) {
             occupied.addAll(s.hexes());
             if (s.isAlive()) {
                 defenders.addAll(s.hexes());
@@ -437,18 +407,16 @@ public class BattleSetup {
 
     /** Mana, das der Held dieser Seite noch hat; zu Beginn {@link Hero#maxMana()}, ohne Helden 0. */
     public int manaOf(Side side) {
-        return mana.getOrDefault(side, 0);
+        return army(side).mana();
     }
 
     void spendMana(Side side, int amount) {
-        mana.put(side, Math.max(0, manaOf(side) - amount));
+        army(side).spendMana(amount);
     }
 
     /** Mana dazu, ohne Obergrenze (Familiar); nur für eine Seite mit Helden. */
     void gainMana(Side side, int amount) {
-        if (heroOf(side) != null && amount > 0) {
-            mana.put(side, manaOf(side) + amount);
-        }
+        army(side).gainMana(amount);
     }
 
     /**
@@ -456,19 +424,17 @@ public class BattleSetup {
      * Aufstellungsphase. Höchstens eine Seite hat eine.
      */
     public int tacticsOf(Side side) {
-        return side == Side.ATTACKER ? attackerTactics : defenderTactics;
+        return army(side).tactics();
     }
 
     /** Was die Armee dieser Seite jedem ihrer Stacks mitgibt. */
     private ArmyCommand commandOf(Side side) {
-        return side == Side.ATTACKER
-                ? new ArmyCommand(attackerHero, attackerMorale, attackerLuck, noLuck, noPositiveMorale)
-                : new ArmyCommand(defenderHero, defenderMorale, defenderLuck, noLuck, noPositiveMorale);
+        return army(side).command(noLuck, noPositiveMorale);
     }
 
     /** Glücks-Rating der Armee (Manual S. 44), 0..3. Ohne Helden immer 0. */
     public int luckOf(Side side) {
-        return side == Side.ATTACKER ? attackerLuck : defenderLuck;
+        return army(side).luck();
     }
 
     /**
@@ -477,19 +443,19 @@ public class BattleSetup {
      * Stack im Verlauf fällt, ändert die Moral der Überlebenden in H3 nicht.
      */
     public int moraleOf(Side side) {
-        return side == Side.ATTACKER ? attackerMorale : defenderMorale;
+        return army(side).morale();
     }
 
     public @Nullable Hero attackerHero() {
-        return attackerHero;
+        return attacker.hero();
     }
 
     public @Nullable Hero defenderHero() {
-        return defenderHero;
+        return defender.hero();
     }
 
     public @Nullable Hero heroOf(Side side) {
-        return side == Side.ATTACKER ? attackerHero : defenderHero;
+        return army(side).hero();
     }
 
     private static Equipment artifactsOf(@Nullable Hero hero) {
@@ -528,15 +494,15 @@ public class BattleSetup {
     }
 
     public List<Stack> attackerStacks() {
-        return Collections.unmodifiableList(attackerStacks);
+        return attacker.stacks();
     }
 
     public List<Stack> defenderStacks() {
-        return Collections.unmodifiableList(defenderStacks);
+        return defender.stacks();
     }
 
     public List<Stack> stacksOf(Side side) {
-        return Collections.unmodifiableList(side == Side.ATTACKER ? attackerStacks : defenderStacks);
+        return army(side).stacks();
     }
 
     /**
@@ -544,7 +510,7 @@ public class BattleSetup {
      * summoned" (Manual S. 66 ff.) —, oder {@code null}.
      */
     public @Nullable Unit summonedKindOf(Side side) {
-        return summonedKind.get(side);
+        return army(side).summonedKind();
     }
 
     /**
@@ -552,21 +518,19 @@ public class BattleSetup {
      * und Glück, im nächsten freien Slot.
      */
     void addSummoned(Stack stack) {
-        List<Stack> own = side(stack.side());
         stack.serveUnder(commandOf(stack.side()));
         stack.assignGround(terrain, magicTerrain);
         stack.markSummoned();
-        own.add(stack);
-        summonedKind.put(stack.side(), stack.unit());
+        army(stack.side()).enlistSummoned(stack);
     }
 
     /** Nächster freier Slot dieser Seite (beschworene Stacks bekommen Slots ab 7). */
     int nextSlot(Side side) {
-        return side(side).stream().mapToInt(Stack::slot).max().orElse(-1) + 1;
+        return army(side).nextSlot();
     }
 
-    private List<Stack> side(Side side) {
-        return side == Side.ATTACKER ? attackerStacks : defenderStacks;
+    private Army army(Side side) {
+        return side == Side.ATTACKER ? attacker : defender;
     }
 
     /**
@@ -685,25 +649,18 @@ public class BattleSetup {
      * your army besides the summoned elementals, both sides lose the battle" (heroes.thelazy.net).
      */
     public boolean hasOwnTroops(Side side) {
-        return side(side).stream().anyMatch(st -> st.isAlive() && !st.isSummoned());
+        return army(side).hasOwnTroops();
     }
 
     /** Überlebende Kreaturen ohne Beschworene — sie verschwinden nach dem Kampf. */
     public int survivorsOf(Side side) {
-        return side(side).stream().filter(st -> !st.isSummoned()).mapToInt(Stack::getCount).sum();
+        return army(side).survivors();
     }
 
     public List<Stack> aliveStacks() {
-        List<Stack> alive = new ArrayList<>(attackerStacks.size() + defenderStacks.size());
-        for (Stack s : attackerStacks) {
-            if (s.isAlive()) {
-                alive.add(s);
-            }
-        }
-        for (Stack s : defenderStacks) {
-            if (s.isAlive()) {
-                alive.add(s);
-            }
+        List<Stack> alive = new ArrayList<>();
+        for (Army army : List.of(attacker, defender)) {
+            army.stacks().stream().filter(Stack::isAlive).forEach(alive::add);
         }
         return alive;
     }
@@ -714,8 +671,8 @@ public class BattleSetup {
      */
     public List<Stack> opponentsOf(Stack stack) {
         Side controller = stack.controller();
-        List<Stack> first = stack.side() == Side.ATTACKER ? defenderStacks : attackerStacks;
-        List<Stack> second = stack.side() == Side.ATTACKER ? attackerStacks : defenderStacks;
+        List<Stack> first = stack.side() == Side.ATTACKER ? defender.stacks() : attacker.stacks();
+        List<Stack> second = stack.side() == Side.ATTACKER ? attacker.stacks() : defender.stacks();
         List<Stack> alive = new ArrayList<>(first.size());
         for (List<Stack> list : List.of(first, second)) {
             for (Stack s : list) {
@@ -733,14 +690,14 @@ public class BattleSetup {
      * sollte stattdessen {@link #attackerStacks()} verwendet werden.
      */
     public Stack getAttacker() {
-        return attackerStacks.getFirst();
+        return attacker.stacks().getFirst();
     }
 
     /**
      * Single-Battle-Convenience: liefert den ersten Defender-Stack.
      */
     public Stack getDefender() {
-        return defenderStacks.getFirst();
+        return defender.stacks().getFirst();
     }
 
     /** Das Feld mit den Mauern aus Sicht des Angreifers — das vorsichtigere der beiden. */
@@ -757,11 +714,11 @@ public class BattleSetup {
     }
 
     public boolean isAttackerAlive() {
-        return attackerStacks.stream().anyMatch(Stack::isAlive);
+        return attacker.isAlive();
     }
 
     public boolean isDefenderAlive() {
-        return defenderStacks.stream().anyMatch(Stack::isAlive);
+        return defender.isAlive();
     }
 
     public boolean bothAlive() {
@@ -769,11 +726,11 @@ public class BattleSetup {
     }
 
     public int getAttackerCount() {
-        return attackerStacks.stream().mapToInt(Stack::getCount).sum();
+        return attacker.count();
     }
 
     public int getDefenderCount() {
-        return defenderStacks.stream().mapToInt(Stack::getCount).sum();
+        return defender.count();
     }
 
     /**
