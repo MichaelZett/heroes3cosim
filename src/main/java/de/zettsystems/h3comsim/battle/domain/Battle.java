@@ -1356,16 +1356,17 @@ public final class Battle {
      */
     private void moveTo(Stack active, Hex destination, Battlefield battlefield) {
         Hex from = active.position();
-        Siege siege = currentSetup == null ? null : currentSetup.siege();
+        BattleSetup setup = currentSetup;
+        Siege siege = setup == null ? null : setup.siege();
         boolean ground = active.unit().movement() == Movement.GROUND;
         List<Hex> walked = battlefield.pathFor(active, destination);
-        if (siege != null && ground) {
+        if (setup != null && siege != null && ground) {
             walked = aroundMoat(active, destination, battlefield, walked, siege);
             walked = untilMoat(walked, siege);
-            if (currentSetup != null && stuckWithoutRoom(currentSetup, active, walked, destination)) {
+            if (stuckWithoutRoom(setup, active, walked, destination)) {
                 return;
             }
-            walked = currentSetup == null ? walked : whereItFits(currentSetup, active, walked, destination);
+            walked = whereItFits(setup, active, walked, destination);
         }
         walked = untilQuicksand(active, walked);
         Hex end = walked.isEmpty() ? destination : walked.getLast();
