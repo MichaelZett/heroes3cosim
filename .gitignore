@@ -38,3 +38,6 @@ files/*
 
 # Eigene Eingabeordner des Users
 _input*/
+
+# Sonar-Scanner-Cache (spring-context-model.json, seit Plugin 7.6)
+.sonar/
