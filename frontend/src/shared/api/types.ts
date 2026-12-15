@@ -822,6 +822,8 @@ export interface FactionMatrixRequestDto {
   seedsPerPair?: number | null;
   weeks?: number | null;
   heroes?: boolean | null;
+  /** Jede Armee auf den Goldwert der teuersten Wochenproduktion aufstocken. */
+  equalGold?: boolean | null;
   terrain?: Terrain | null;
   magicTerrain?: MagicTerrain | null;
 }
@@ -856,13 +858,22 @@ export interface SolverMatrix {
   elapsedMs: number;
 }
 
+/** Armee einer Fraktion in der Faction-Matrix, Tier 7 zuerst, mit Goldwert. */
+export interface FactionArmy {
+  faction: Faction;
+  gold: number;
+  stacks: StackSpec[];
+}
+
 export interface FactionMatrixReport {
   factions: Faction[];
   seedsPerPair: number;
   weeks: number;
   heroes: boolean;
+  equalGold: boolean;
   terrain: Terrain | null;
   magicTerrain: MagicTerrain | null;
+  armies: FactionArmy[];
   matrices: SolverMatrix[];
   elapsedMs: number;
 }

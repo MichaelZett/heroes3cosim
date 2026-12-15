@@ -77,11 +77,19 @@ describe('FactionMatrixPage', () => {
     await user.selectOptions(screen.getByLabelText('Gelände'), 'WATER');
     expect(screen.getByLabelText('Magisches Gelände')).toBeDisabled();
     await user.click(screen.getByLabelText('Mit Standardhelden'));
+    await user.click(screen.getByLabelText('Gleiches Gold'));
 
     await user.click(screen.getByRole('button', { name: /Auswertung starten/ }));
 
     const matrix = await screen.findByRole('table', { name: 'Siegquoten Strategic' });
-    expect(sent).toMatchObject({ terrain: 'WATER', magicTerrain: null, heroes: false, weeks: 1 });
+    expect(sent).toMatchObject({
+      terrain: 'WATER',
+      magicTerrain: null,
+      heroes: false,
+      equalGold: true,
+      weeks: 1,
+    });
+    expect(screen.getByText('Gold je Armee: Castle 14430 · Tower 14680')).toBeInTheDocument();
     expect(
       within(matrix)
         .getAllByRole('cell')

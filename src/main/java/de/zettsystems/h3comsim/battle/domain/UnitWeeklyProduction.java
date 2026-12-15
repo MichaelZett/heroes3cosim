@@ -1,7 +1,4 @@
-package de.zettsystems.h3comsim.matrix.application;
-
-import de.zettsystems.h3comsim.battle.domain.Faction;
-import de.zettsystems.h3comsim.battle.domain.Unit;
+package de.zettsystems.h3comsim.battle.domain;
 
 import java.util.Map;
 

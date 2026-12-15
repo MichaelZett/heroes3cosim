@@ -325,8 +325,13 @@ export function factionMatrixReportFixture(): FactionMatrixReport {
     seedsPerPair: 2,
     weeks: 1,
     heroes: true,
+    equalGold: false,
     terrain: 'GRASS',
     magicTerrain: null,
+    armies: [
+      { faction: 'CASTLE', gold: 14430, stacks: [{ unitName: 'Arch Angel', count: 1 }] },
+      { faction: 'TOWER', gold: 14680, stacks: [{ unitName: 'Titan', count: 1 }] },
+    ],
     elapsedMs: 1200,
     matrices: [
       {

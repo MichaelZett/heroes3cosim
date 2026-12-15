@@ -12,7 +12,8 @@ import java.util.Set;
  * Eingabe für die Faction-Matrix: die Wochenproduktion jeder gewählten Fraktion kämpft gegen die
  * jeder anderen, in beiden Rollen und mit {@code seedsPerPair} Seeds je Rolle, einmal je Solver.
  * {@code weeks} vervielfacht die Wochenproduktion; ohne {@code heroes} kämpfen die Armeen ohne
- * Helden, sonst führt jede der Standardheld ihrer Fraktion.
+ * Helden, sonst führt jede der Standardheld ihrer Fraktion. Mit {@code equalGold} wird jede Armee
+ * auf den Goldwert der teuersten gewählten Wochenproduktion aufgestockt.
  */
 public record FactionMatrixRequest(
         Set<Faction> factions,
@@ -20,6 +21,7 @@ public record FactionMatrixRequest(
         int seedsPerPair,
         int weeks,
         boolean heroes,
+        boolean equalGold,
         @Nullable Terrain terrain,
         @Nullable MagicTerrain magicTerrain
 ) {
