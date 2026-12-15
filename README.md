@@ -24,7 +24,8 @@ Schnitt?
   magisches Gelände, Belagerung, Seeschlacht, Kreaturenbanken.
 - **Vier Modi**: Einzelkampf (ein Stack gegen einen), Armee gegen Armee
   (bis zu 7 Stacks je Seite), Einheiten-Matrix (jeder gegen jeden) und
-  Fraktions-Matrix (Wochenproduktion gegen Wochenproduktion).
+  Fraktions-Matrix (Wochenproduktion gegen Wochenproduktion, auf Wunsch
+  mit gleichem Gold und mit oder ohne Helden).
 - **Zwei Solver**: `GreedyAutoSolver` und `StrategicAutoSolver` mit
   Fokusfeuer je Runde.
 - **Replay-Oberfläche** mit Hex-Feld, Schritt-für-Schritt-Wiedergabe und

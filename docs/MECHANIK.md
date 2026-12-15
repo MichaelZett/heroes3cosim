@@ -86,7 +86,12 @@ Schnellstart stehen in der [README](../README.md).
   verbesserte Fertigkeiten (höchstens acht), Glück und Moral aus
   Gebäuden und Abenteuer-Orten, dazu Power, Knowledge, das Zauberbuch
   (siehe Heldenzauber) und die Artefakte (siehe unten). Single Battle und
-  Einheiten-Matrix bleiben ohne Helden.
+  Einheiten-Matrix bleiben ohne Helden. Die Standardhelden sind
+  unterschiedlich stark: in der Faction-Matrix gewinnen Fraktionen,
+  deren Held Advanced Offense oder Armorer mitbringt, während Tower
+  (Neela, nur Basic), Rampart (Jenova, Archery hilft nur den Grand Elves)
+  und Necropolis (Tamika) mit Held verlieren
+  ([ERKENNTNISSE.md](ERKENNTNISSE.md#faction-matrix-helden-und-gleiches-gold)).
 - **Armeen ohne Helden** — neutrale Monster und Garnisonen. Ohne Helden
   gibt es kein Glück (in SoD wirkt es nur unter einem Helden,
   heroes.thelazy.net, *Luck*), keine Zauber, kein Tactics, keine
@@ -469,7 +474,11 @@ Schnellstart stehen in der [README](../README.md).
   Anteil am weitesten hinterherhinkt und noch ins Budget passt, bis
   keine mehr passt (`ArmyGold`). Was übrig bleibt, ist kleiner als die
   billigste Kreatur der Armee. Der Report nennt Armee und Goldwert je
-  Fraktion. Ergebnis je Solver: Rangliste (Siege, Überlebende) und 9×9-Matrix; die
+  Fraktion. Gemessen (2026-12-15, 40 Seeds): Ein guter Teil der
+  Rangliste der Wochenproduktion ist ihr Goldunterschied (bis 18 %);
+  mit gleichem Gold steigen Stronghold und Rampart in die obere Hälfte,
+  Tower und Castle fallen, Necropolis, Fortress und Inferno bleiben
+  unten. Zahlen in [ERKENNTNISSE.md](ERKENNTNISSE.md#faction-matrix-helden-und-gleiches-gold). Ergebnis je Solver: Rangliste (Siege, Überlebende) und 9×9-Matrix; die
   Diagonale zeigt die Siegquote des Angreifers im Spiegel, dazu die
   mittlere Seitenlast Ø|Δ0,5|. Asynchron wie die Einheiten-Matrix, ein
   Lauf zur Zeit für beide Arten.
