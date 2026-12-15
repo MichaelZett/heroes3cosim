@@ -1,11 +1,13 @@
 package de.zettsystems.h3comsim.battle.domain;
 
+import de.zettsystems.h3comsim.battle.domain.events.Side;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StackTest {
 
@@ -329,5 +331,58 @@ class StackTest {
         assertThat(peasant.calculateAttackBoniMaliPercentage(36)).isEqualTo(-70);
         // Diff −100 → uncapped −200 %, gecappt bei −70 %
         assertThat(peasant.calculateAttackBoniMaliPercentage(101)).isEqualTo(-70);
+    }
+
+    @Test
+    void a_stack_takes_hero_morale_luck_and_negations_from_its_army_at_once() {
+        Stack pikemen = new Stack(UnitCatalog.PIKEMAN, 10, ORIGIN);
+
+        pikemen.serveUnder(new ArmyCommand(HeroCatalog.SORSHA, 2, 2, false, false));
+        assertThat(pikemen.commander()).isEqualTo(HeroCatalog.SORSHA);
+        assertThat(pikemen.getMorale()).isEqualTo(2);
+        assertThat(pikemen.getLuck()).isEqualTo(2);
+
+        // Hourglass of the Evil Hour und Spirit of Oppression nehmen das Positive.
+        pikemen.serveUnder(new ArmyCommand(HeroCatalog.SORSHA, 2, 2, true, true));
+        assertThat(pikemen.getMorale()).isZero();
+        assertThat(pikemen.getLuck()).isZero();
+    }
+
+    @Test
+    void war_machines_serve_without_the_army_morale() {
+        ArmyCommand command = new ArmyCommand(HeroCatalog.SORSHA, 3, 1, true, false);
+
+        assertThat(command.forWarMachines()).isEqualTo(new ArmyCommand(HeroCatalog.SORSHA, 0, 1, true, false));
+    }
+
+    @Test
+    void a_recalled_stack_returns_fresh_on_the_new_hex() {
+        Stack elementals = new Stack(UnitCatalog.FIRE_ELEMENTAL, 3, new Hex(1, 5), Side.ATTACKER, 7);
+        elementals.applySpell(Spell.SLOW, SkillLevel.BASIC, 3);
+        assertThat(elementals.hasSpell(Spell.SLOW)).isTrue();
+        Hex freeHex = new Hex(2, 7);
+        assertThatThrownBy(() -> elementals.recallTo(freeHex, 4))
+                .as("nur ein gefallener Stack kehrt zurück")
+                .isInstanceOf(IllegalStateException.class);
+
+        elementals.takeDamage(10_000, Set.of());
+        elementals.recallTo(freeHex, 4);
+
+        assertThat(elementals.position()).isEqualTo(freeHex);
+        assertThat(elementals.getCount()).isEqualTo(4);
+        assertThat(elementals.getCurrentHealth()).isEqualTo(elementals.maxHealth());
+        assertThat(elementals.hasSpell(Spell.SLOW)).isFalse();
+    }
+
+    @Test
+    void a_weakened_attack_scales_only_the_base_rating() {
+        // Ein eben aus Blind geweckter Stack schlägt mit 50 % Attack zurück; Bloodlust gilt voll.
+        Stack archAngel = new Stack(UnitCatalog.ARCH_ANGEL, 1, ORIGIN);
+        Stack target = new Stack(UnitCatalog.PIKEMAN, 1, new Hex(1, 0), Side.DEFENDER, 0);
+        archAngel.applySpell(Spell.BLOODLUST, SkillLevel.BASIC, 3);
+
+        assertThat(archAngel.attackAgainst(target, AttackType.HAND_TO_HAND)).isEqualTo(33);
+        assertThat(archAngel.attackAgainst(target, AttackType.HAND_TO_HAND, 50)).isEqualTo(18);
+        assertThat(archAngel.calculateAttackBoniMaliPercentage(target, AttackType.HAND_TO_HAND, 18, 50)).isZero();
     }
 }

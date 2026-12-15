@@ -123,14 +123,14 @@ class ArmyMoraleTest {
         assertThat(rating(expertLeader, UnitCatalog.PIKEMAN, UnitCatalog.ANGEL)).isEqualTo(5);
 
         Stack stack = stackOf(UnitCatalog.PIKEMAN);
-        stack.assignArmyMorale(5);
+        stack.serveUnder(new ArmyCommand(null, 5, 0, false, false));
         assertThat(stack.getMorale()).isEqualTo(ArmyMorale.MAX);
     }
 
     @Test
     void a_creature_with_good_morale_adds_its_own_point() {
         Stack minotaur = stackOf(UnitCatalog.MINOTAUR);
-        minotaur.assignArmyMorale(1);
+        minotaur.serveUnder(new ArmyCommand(null, 1, 0, false, false));
         assertThat(minotaur.getMorale()).isEqualTo(2);
     }
 
@@ -139,9 +139,9 @@ class ArmyMoraleTest {
         // Manual S. 43: „independent of their army's morale rating" — in beide Richtungen.
         for (Unit unit : List.of(UnitCatalog.SKELETON, UnitCatalog.FIRE_ELEMENTAL)) {
             Stack stack = stackOf(unit);
-            stack.assignArmyMorale(3);
+            stack.serveUnder(new ArmyCommand(null, 3, 0, false, false));
             assertThat(stack.getMorale()).as("%s bei Rating +3", unit.name()).isZero();
-            stack.assignArmyMorale(-3);
+            stack.serveUnder(new ArmyCommand(null, -3, 0, false, false));
             assertThat(stack.getMorale()).as("%s bei Rating -3", unit.name()).isZero();
         }
     }
@@ -152,7 +152,7 @@ class ArmyMoraleTest {
         for (Unit unit : List.of(UnitCatalog.FIREBIRD, UnitCatalog.PHOENIX,
                 UnitCatalog.PIXIE, UnitCatalog.SPRITE)) {
             Stack stack = stackOf(unit);
-            stack.assignArmyMorale(2);
+            stack.serveUnder(new ArmyCommand(null, 2, 0, false, false));
             assertThat(stack.getMorale()).as(unit.name()).isEqualTo(2);
         }
     }

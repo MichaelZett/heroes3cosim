@@ -81,8 +81,6 @@ public class Stack {
             Spell.HASTE, Spell.SLOW, Spell.SLOW, Spell.HASTE,
             Spell.FORTUNE, Spell.MISFORTUNE, Spell.MISFORTUNE, Spell.FORTUNE,
             Spell.MIRTH, Spell.SORROW, Spell.SORROW, Spell.MIRTH);
-    /** Attack in Prozent — unter 100 nur beim Gegenschlag eines eben geweckten Blinden. */
-    private int attackPercent = 100;
 
     /** Convenience constructor — defaults the side to {@link Side#ATTACKER}. */
     public Stack(Unit unit, int count, Hex position) {
@@ -275,7 +273,7 @@ public class Stack {
         if (frenzy != null) {
             attack += baseDefense() * frenzy.byLevel(100, 150, 200) / 100;
         }
-        return attack * attackPercent / 100;
+        return attack;
     }
 
     /**
@@ -283,7 +281,16 @@ public class Stack {
      * (+3/6 im Fernkampf) und Slayer (+8 gegen die genannten Kreaturen).
      */
     public int attackAgainst(Stack target, AttackType attackType) {
-        int attack = getAttack();
+        return attackAgainst(target, attackType, 100);
+    }
+
+    /**
+     * Wie {@link #attackAgainst(Stack, AttackType)}, mit nur {@code attackPercent} Prozent des
+     * Attack-Ratings ohne die Zauber dieses Angriffs: so schlägt ein eben aus Blind geweckter
+     * Stack zurück ({@link #wakeFromBlind()}).
+     */
+    public int attackAgainst(Stack target, AttackType attackType, int attackPercent) {
+        int attack = getAttack() * attackPercent / 100;
         if (attackType == AttackType.HAND_TO_HAND) {
             attack += spellPoints(Spell.BLOODLUST, 3, 6, 6);
         } else {
@@ -355,7 +362,21 @@ public class Stack {
         return commander;
     }
 
-    void assignCommander(@Nullable Hero hero) {
+    /**
+     * Der Stack tritt unter die Führung seiner Armee: Held mit Artefakten, Moral und Glück der Armee
+     * und die Sperren durch Hourglass of the Evil Hour bzw. Spirit of Oppression, die beiden Seiten
+     * das positive Glück bzw. die positive Moral nehmen, auch die von Zaubern wie Mirth
+     * (heroes.thelazy.net) — gesetzt von {@link BattleSetup}.
+     */
+    void serveUnder(ArmyCommand command) {
+        followCommander(command.hero());
+        armyMorale = command.morale();
+        armyLuck = command.luck();
+        noLuck = command.noLuck();
+        noPositiveMorale = command.noPositiveMorale();
+    }
+
+    private void followCommander(@Nullable Hero hero) {
         boolean unhurt = topUnitCurrentHealth == maxHealth();
         this.commander = hero;
         Equipment artifacts = hero == null || isWarMachine() ? Equipment.NONE : hero.artifacts();
@@ -397,16 +418,6 @@ public class Stack {
                 && commander.artifacts().livingHealthPercent() > 0);
     }
 
-    /** Moral-Rating der Armee, zu der dieser Stack gehoert — gesetzt von {@link BattleSetup}. */
-    void assignArmyMorale(int rating) {
-        this.armyMorale = rating;
-    }
-
-    /** Glücks-Rating der Armee, bereits gekappt — gesetzt von {@link BattleSetup}. */
-    void assignArmyLuck(int rating) {
-        this.armyLuck = rating;
-    }
-
     /** Was Grund- und magisches Gelände diesem Stack geben — gesetzt von {@link BattleSetup}. */
     void assignGround(@Nullable Terrain terrain, @Nullable MagicTerrain magic) {
         boolean onCursedGround = magic == MagicTerrain.CURSED_GROUND;
@@ -414,15 +425,6 @@ public class Stack {
         terrainMorale = magic == null || isWarMachine() ? 0 : magic.moraleFor(unit.faction());
         terrainLuck = magic == null || isWarMachine() ? 0 : magic.luckFor(unit.faction());
         cursedGround = onCursedGround;
-    }
-
-    /**
-     * Hourglass of the Evil Hour nimmt beiden Seiten das positive Glück, Spirit of Oppression die
-     * positive Moral, auch die von Zaubern wie Mirth (heroes.thelazy.net) — gesetzt von {@link BattleSetup}.
-     */
-    void assignNegations(boolean luck, boolean morale) {
-        noLuck = luck;
-        noPositiveMorale = morale;
     }
 
     /** Kämpft der Stack auf seinem Heimatgelände (und nicht auf Cursed Ground)? */
@@ -551,7 +553,13 @@ public class Stack {
 
     /** Wie {@link #calculateAttackBoniMaliPercentage(int)}, mit den Zaubern für diesen Angriff. */
     public int calculateAttackBoniMaliPercentage(Stack target, AttackType attackType, int defense) {
-        return boniMaliPercentage(attackAgainst(target, attackType), defense);
+        return calculateAttackBoniMaliPercentage(target, attackType, defense, 100);
+    }
+
+    /** Wie oben, mit vermindertem Attack ({@link #attackAgainst(Stack, AttackType, int)}). */
+    public int calculateAttackBoniMaliPercentage(Stack target, AttackType attackType, int defense,
+                                                 int attackPercent) {
+        return boniMaliPercentage(attackAgainst(target, attackType, attackPercent), defense);
     }
 
     /**
@@ -825,10 +833,6 @@ public class Stack {
         return blind == null ? 100 : blind.byLevel(50, 25, 0);
     }
 
-    void setAttackPercent(int percent) {
-        this.attackPercent = percent;
-    }
-
     public int spellCastsLeft() {
         return spellCastsLeft;
     }
@@ -903,6 +907,16 @@ public class Stack {
         shotsRemaining = newUnit.shots();
         resetConditions();
         spellCastsLeft = CreatureSpellcasting.castsFor(newUnit);
+    }
+
+    /**
+     * Ruft einen ganz gefallenen beschworenen Stack mit {@code count} frischen Kreaturen derselben
+     * Art auf das Feld {@code hex} zurück — wie {@link #riseAs}, nur an neuer Stelle.
+     */
+    void recallTo(Hex hex, int count) {
+        Objects.requireNonNull(hex, "hex");
+        riseAs(unit, count);
+        position = hex;
     }
 
     /** Ein Stack, der aus dem Tod zurückkehrt, trägt keine Zauber und Zustände mehr. */

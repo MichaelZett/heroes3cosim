@@ -629,8 +629,7 @@ public final class Battle {
                 summoned = new Stack(unit, count, hex, side, setup.nextSlot(side));
                 setup.addSummoned(summoned);
             } else {
-                summoned.moveTo(hex);
-                summoned.riseAs(unit, count);
+                summoned.recallTo(hex, count);
             }
             joinedThisRound.add(summoned);
         }
@@ -1710,9 +1709,8 @@ public final class Battle {
         passive.recordRetaliation();
         int countBefore = active.getCount();
         // Retaliation kehrt aktiv/passiv bewusst um — passive schlaegt zurueck.
-        passive.setAttackPercent(attackPercent);
-        int dealt = dealDamage(/* active= */ passive, /* passive= */ active, AttackType.HAND_TO_HAND, 0, 0, false);
-        passive.setAttackPercent(100);
+        int dealt = dealDamage(/* active= */ passive, /* passive= */ active, AttackType.HAND_TO_HAND, 0, 0, false,
+                attackPercent);
         events.emit(new BattleEvent.Retaliation(passive.side(), passive.slot(),
                 active.side(), active.slot(),
                 dealt, countBefore - active.getCount(), snapshot(active)));
@@ -1818,6 +1816,12 @@ public final class Battle {
 
     private int dealDamage(Stack active, Stack passive, AttackType attackType,
                            int hexesMoved, int distance, boolean behindWall) {
+        return dealDamage(active, passive, attackType, hexesMoved, distance, behindWall, 100);
+    }
+
+    /** Wie oben; {@code attackPercent} unter 100 nur beim Gegenschlag eines eben geweckten Blinden. */
+    private int dealDamage(Stack active, Stack passive, AttackType attackType,
+                           int hexesMoved, int distance, boolean behindWall, int attackPercent) {
         // Pikeniere und Hellebardiere heben den Anlauf-Bonus auf.
         int runUp = passive.hasSpeciality(UnitSpeciality.JOUSTING_IMMUNE) ? 0 : hexesMoved;
         int currentDamage = active.calculateCurrentDamage(attackType, runUp, rng);
@@ -1837,7 +1841,8 @@ public final class Battle {
             }
         }
         int effectiveDefense = inMoat(passive, passive.effectiveDefenseAgainst(active.getAttackerSpecialities()));
-        int boniMaliPercentage = active.calculateAttackBoniMaliPercentage(passive, attackType, effectiveDefense);
+        int boniMaliPercentage = active.calculateAttackBoniMaliPercentage(passive, attackType, effectiveDefense,
+                attackPercent);
         int damagePercent = 100 + boniMaliPercentage;
         if (active.isLucky(rng)) {
             damagePercent = luckyDamagePercent(boniMaliPercentage);

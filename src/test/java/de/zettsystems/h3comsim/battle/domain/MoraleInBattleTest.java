@@ -27,7 +27,7 @@ class MoraleInBattleTest {
         // der Strom gehört damit vollständig dem Attacker.
         Stack defender = new Stack(UnitCatalog.SKELETON, 10, new Hex(14, 5), Side.DEFENDER, 0);
         BattleSetup setup = new BattleSetup(List.of(attacker), List.of(defender), Battlefield.STANDARD);
-        attacker.assignArmyMorale(attackerMorale);
+        attacker.serveUnder(new ArmyCommand(null, attackerMorale, 0, false, false));
 
         ListEventCollector collector = new ListEventCollector();
         new Battle(rng, (active, opponent, bf) -> new Action.Defend(), collector).simulate(setup);
@@ -104,7 +104,7 @@ class MoraleInBattleTest {
         Stack waiter = new Stack(UnitCatalog.PIKEMAN, 10, new Hex(0, 5), Side.ATTACKER, 0);
         Stack enemy = new Stack(UnitCatalog.SKELETON, 10, new Hex(14, 5), Side.DEFENDER, 0);
         BattleSetup setup = new BattleSetup(List.of(waiter), List.of(enemy), Battlefield.STANDARD);
-        waiter.assignArmyMorale(-3);
+        waiter.serveUnder(new ArmyCommand(null, -3, 0, false, false));
 
         // Der Wurf aus Phase 1 trifft nicht (125). Der zweite Wert ist die Falle: zöge die
         // Late-Phase erneut, läge dort eine 0 und der Stack fröre ein.

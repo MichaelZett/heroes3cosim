@@ -78,7 +78,7 @@ class NeutralCreaturesTest {
     @Test
     void halflings_have_at_least_good_luck_but_only_under_a_hero() {
         Stack led = new Stack(UnitCatalog.HALFLING, 10, new Hex(0, 5));
-        led.assignCommander(HeroCatalog.SORSHA);
+        led.serveUnder(new ArmyCommand(HeroCatalog.SORSHA, 0, 0, false, false));
         Stack leaderless = new Stack(UnitCatalog.HALFLING, 10, new Hex(0, 5));
 
         assertThat(led.getLuck()).isOne();

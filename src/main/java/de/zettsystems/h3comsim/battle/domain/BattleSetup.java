@@ -147,18 +147,12 @@ public class BattleSetup {
         Objects.requireNonNull(defenderBonus, "defenderBonus");
         this.attackerHero = attackerHero;
         this.defenderHero = defenderHero;
-        this.attackerStacks.forEach(stack -> stack.assignCommander(attackerHero));
-        this.defenderStacks.forEach(stack -> stack.assignCommander(defenderHero));
         this.attackerMorale = ArmyMorale.ratingOf(this.attackerStacks, attackerHero, attackerBonus,
                 this.defenderStacks);
         this.defenderMorale = ArmyMorale.ratingOf(this.defenderStacks, defenderHero, defenderBonus,
                 this.attackerStacks);
-        this.attackerStacks.forEach(stack -> stack.assignArmyMorale(attackerMorale));
-        this.defenderStacks.forEach(stack -> stack.assignArmyMorale(defenderMorale));
         this.attackerLuck = ArmyLuck.ratingOf(attackerHero, attackerBonus, this.defenderStacks);
         this.defenderLuck = ArmyLuck.ratingOf(defenderHero, defenderBonus, this.attackerStacks);
-        this.attackerStacks.forEach(stack -> stack.assignArmyLuck(attackerLuck));
-        this.defenderStacks.forEach(stack -> stack.assignArmyLuck(defenderLuck));
         Equipment attackerArtifacts = artifactsOf(attackerHero);
         Equipment defenderArtifacts = artifactsOf(defenderHero);
         this.maxHeroSpellLevel = Math.min(attackerArtifacts.maxSpellLevel(), defenderArtifacts.maxSpellLevel());
@@ -166,8 +160,10 @@ public class BattleSetup {
                 || defenderArtifacts.has(ArtifactEffect.NegateLuck.class);
         this.noPositiveMorale = attackerArtifacts.has(ArtifactEffect.NegateMorale.class)
                 || defenderArtifacts.has(ArtifactEffect.NegateMorale.class);
-        this.attackerStacks.forEach(stack -> stack.assignNegations(noLuck, noPositiveMorale));
-        this.defenderStacks.forEach(stack -> stack.assignNegations(noLuck, noPositiveMorale));
+        for (Side side : Side.values()) {
+            ArmyCommand command = commandOf(side);
+            side(side).forEach(stack -> stack.serveUnder(command));
+        }
         mana.put(Side.ATTACKER, attackerHero == null ? 0 : attackerHero.maxMana());
         mana.put(Side.DEFENDER, defenderHero == null ? 0 : defenderHero.maxMana());
         this.attackerTactics = tactics ? Tactics.columns(attackerHero, defenderHero) : 0;
@@ -221,11 +217,9 @@ public class BattleSetup {
         Map<WarMachine, Stack> placed = new EnumMap<>(WarMachine.class);
         for (WarMachine machine : copy) {
             Stack stack = new Stack(machine.unit(), 1, machine.hex(side, battlefield), side, machine.slot());
-            // Die Primärwerte des Helden gelten auch für seine Maschinen (siehe Hero#ballistaAttack).
-            stack.assignCommander(side == Side.ATTACKER ? attackerHero : defenderHero);
-            // Die Ballista schießt mit dem Glück der Armee (Fortune/Misfortune auf ihr verschieben es).
-            stack.assignArmyLuck(side == Side.ATTACKER ? attackerLuck : defenderLuck);
-            stack.assignNegations(noLuck, noPositiveMorale);
+            // Die Primärwerte des Helden gelten auch für seine Maschinen (siehe Hero#ballistaAttack),
+            // die Ballista schießt mit dem Glück der Armee (Fortune/Misfortune auf ihr verschieben es).
+            stack.serveUnder(commandOf(side).forWarMachines());
             placed.put(machine, stack);
         }
         machineStacks.put(side, placed);
@@ -465,6 +459,13 @@ public class BattleSetup {
         return side == Side.ATTACKER ? attackerTactics : defenderTactics;
     }
 
+    /** Was die Armee dieser Seite jedem ihrer Stacks mitgibt. */
+    private ArmyCommand commandOf(Side side) {
+        return side == Side.ATTACKER
+                ? new ArmyCommand(attackerHero, attackerMorale, attackerLuck, noLuck, noPositiveMorale)
+                : new ArmyCommand(defenderHero, defenderMorale, defenderLuck, noLuck, noPositiveMorale);
+    }
+
     /** Glücks-Rating der Armee (Manual S. 44), 0..3. Ohne Helden immer 0. */
     public int luckOf(Side side) {
         return side == Side.ATTACKER ? attackerLuck : defenderLuck;
@@ -552,10 +553,7 @@ public class BattleSetup {
      */
     void addSummoned(Stack stack) {
         List<Stack> own = side(stack.side());
-        stack.assignCommander(heroOf(stack.side()));
-        stack.assignArmyMorale(moraleOf(stack.side()));
-        stack.assignArmyLuck(luckOf(stack.side()));
-        stack.assignNegations(noLuck, noPositiveMorale);
+        stack.serveUnder(commandOf(stack.side()));
         stack.assignGround(terrain, magicTerrain);
         stack.markSummoned();
         own.add(stack);
