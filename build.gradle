@@ -200,11 +200,23 @@ tasks.named('check').configure {
     dependsOn 'jacocoTestCoverageVerification'
 }
 
+// Sonar läuft an zwei Stellen: lokal gegen die eigene SonarQube-Instanz, in der CI gegen
+// SonarQube Cloud (für öffentliche Repos kostenlos). Der Schalter ist die Organisation: Ist sie
+// gesetzt, ist die Cloud gemeint, sonst localhost. Lokal muss nichts übergeben werden.
+def sonarOrganization = findProperty('sonar.organization') ?: System.getenv('SONAR_ORGANIZATION')
+def sonarHostDefault = sonarOrganization ? 'https://sonarcloud.io' : 'http://localhost:9000'
+// Die Cloud leitet den Schlüssel beim Import aus Besitzer und Repo ab; lokal gilt der kurze.
+def sonarKeyDefault = sonarOrganization ? 'MichaelZett_heroes3cosim' : 'heroes3cosim'
+
 sonar {
     properties {
-        property 'sonar.projectKey', 'heroes3cosim'
+        property 'sonar.projectKey', findProperty('sonar.projectKey') ?: sonarKeyDefault
         property 'sonar.projectName', 'heroes3-combat-simulator'
-        property 'sonar.host.url', 'http://localhost:9000'
+        property 'sonar.host.url',
+                findProperty('sonar.host.url') ?: System.getenv('SONAR_HOST_URL') ?: sonarHostDefault
+        if (sonarOrganization) {
+            property 'sonar.organization', sonarOrganization
+        }
 
         def sonarTokenValue = findProperty('sonar.token') ?: System.getenv('SONAR_TOKEN')
         if (sonarTokenValue) {

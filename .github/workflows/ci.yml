@@ -15,10 +15,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Auf Job-Ebene, damit das if des Sonar-Schritts sie sieht. Ohne Token (Fork-PRs,
+    # fremde Klone) schläft der Schritt.
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Sonar braucht die Historie, sonst gilt jede Zeile als neu.
+          fetch-depth: 0
 
       - name: Set up JDK 25
         uses: actions/setup-java@v6
@@ -38,6 +46,12 @@ jobs:
 
       - name: Build, test and static analysis
         run: ./gradlew build spotbugsMain spotbugsTest jacocoTestReport --no-daemon --stacktrace
+
+      # Nutzt, was der Build erzeugt hat (Klassen, Testergebnisse, JaCoCo-XML); dazu kommt die
+      # Frontend-Coverage. Die Organisation schaltet build.gradle auf SonarQube Cloud um.
+      - name: Analyse with SonarQube Cloud
+        if: env.SONAR_TOKEN != ''
+        run: ./gradlew sonar --no-daemon --stacktrace
 
       - name: Publish JUnit test results
         if: always()
