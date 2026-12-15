@@ -81,68 +81,115 @@ durchgehende Anomalien.
 Die Werte gelten also unter Bedingungen ohne Helden und Zauber im
 Eins-gegen-eins, nicht als allgemeine Tier-Liste für H3.
 
-## Faction-Matrix mit und ohne Helden
+## Faction-Matrix: Helden und gleiches Gold
 
-Stand: 2026-12-15. Die Faction-Matrix lässt die Wochenproduktion jeder
-Fraktion (Presets, eine Woche) gegen die jeder anderen antreten, auf einem
-Feld ohne Gelände, mit Hindernissen wie im Army-Battle. Zwei Läufe mit denselben Seeds: einmal führt jede Armee den
-Standardhelden ihrer Fraktion, einmal kämpfen beide ohne Helden. Je Lauf
-40 Seeds je geordneter Paarung und beide Solver → 6480 Kämpfe, rund 35 s.
-Je Fraktion 640 Kämpfe gegen die acht anderen (ohne Spiegel). Neu messen
-über die Oberfläche (Faction-Matrix) oder `POST /api/experiments/faction-matrix`
-mit `{"seedsPerPair": 40, "heroes": true}` bzw. `false`.
+Stand: 2026-12-15. Die Faction-Matrix lässt die Armee jeder Fraktion gegen
+die jeder anderen antreten, auf einem Feld ohne Gelände, mit Hindernissen
+wie im Army-Battle. Acht Läufe mit denselben Seeds, je 40 Seeds je
+geordneter Paarung und beide Solver (6480 Kämpfe je Lauf, 45–70 s):
 
-Win-Rate je Fraktion, Δ = mit minus ohne Helden. σ rechnet wie bei
-unabhängigen Stichproben; weil beide Läufe dieselben Seeds nutzen, sind
-die σ-Werte eher zu klein als zu groß.
+- **Woche**: jede Armee ist ihre Wochenproduktion (Upgrade-Einheit jedes
+  Tiers, Stückzahlen aus `UnitWeeklyProduction`).
+- **Gold** (`equalGold`): jede Armee in ihrer Zusammensetzung auf den
+  Goldwert der teuersten Woche (Tower) aufgestockt; alle liegen danach
+  höchstens 55 Gold (1 Woche) bzw. 40 Gold (4 Wochen) darunter.
+- **Held**: jede Armee führt den Standardhelden ihrer Fraktion (Level 1,
+  ohne Zauber und Artefakte): Sorsha (Castle, Basic Leadership und
+  Offense), Jenova (Rampart, Advanced Archery), Neela (Tower, Basic
+  Scholar und Armorer), Nymus (Inferno), Damacon (Dungeon), Crag Hack
+  (Stronghold) und Fiur (Conflux) je Advanced Offense, Tamika
+  (Necropolis, Basic Necromancy und Offense), Tazar (Fortress, Advanced
+  Armorer).
+- **1 W / 4 W**: eine oder vier Wochen Produktion. Bei einer Woche
+  verschiebt schon eine Kreatur mehr in einem kleinen Stack auf Tier 6/7
+  einzelne Werte um bis zu 0.1; vier Wochen sind die robustere Lesart.
 
-| Fraktion   | Standardheld (Fertigkeiten)        | Strategic mit | ohne  | Δ      | σ    | Greedy mit | ohne  | Δ      | σ    |
-|------------|------------------------------------|---------------|-------|--------|------|------------|-------|--------|------|
-| Conflux    | Fiur (Adv. Offense)                | 0.953         | 0.881 | +0.072 | +4.7 | 0.753      | 0.670 | +0.083 | +3.3 |
-| Tower      | Neela (Basic Scholar, Armorer)     | 0.850         | 0.959 | −0.109 | −6.8 | 0.947      | 0.992 | −0.045 | −4.8 |
-| Castle     | Sorsha (Basic Leadership, Offense) | 0.711         | 0.736 | −0.025 | −1.0 | 0.805      | 0.836 | −0.031 | −1.5 |
-| Dungeon    | Damacon (Adv. Offense)             | 0.542         | 0.522 | +0.020 | +0.7 | 0.542      | 0.547 | −0.005 | −0.2 |
-| Stronghold | Crag Hack (Adv. Offense)           | 0.503         | 0.392 | +0.111 | +4.0 | 0.461      | 0.389 | +0.072 | +2.6 |
-| Rampart    | Jenova (Adv. Archery)              | 0.273         | 0.389 | −0.116 | −4.4 | 0.372      | 0.405 | −0.033 | −1.2 |
-| Fortress   | Tazar (Adv. Armorer)               | 0.266         | 0.178 | +0.087 | +3.8 | 0.205      | 0.128 | +0.077 | +3.7 |
-| Necropolis | Tamika (Basic Necromancy, Offense) | 0.233         | 0.314 | −0.081 | −3.3 | 0.125      | 0.317 | −0.192 | −8.5 |
-| Inferno    | Nymus (Adv. Offense)               | 0.147         | 0.105 | +0.042 | +2.3 | 0.264      | 0.173 | +0.091 | +3.9 |
+Je Fraktion 640 Kämpfe gegen die acht anderen (ohne Spiegel), eine
+Differenz von 0.05 sind knapp 2 σ. Neu messen über die Oberfläche
+(Faction-Matrix) oder `POST /api/experiments/faction-matrix` mit
+`{"seedsPerPair": 40, "weeks": 1, "heroes": false, "equalGold": true}`
+und den übrigen Kombinationen.
 
-Spannweite Strategic 0.806 mit, 0.855 ohne Helden; Greedy 0.822 bzw.
-0.864. Seitenlast im Spiegel: Strategic 0.075 in beiden Läufen, Greedy
-0.175 mit und 0.233 ohne Helden.
+Gold der Wochenproduktion: Tower 14 680, Castle 14 430, Conflux 14 100,
+Inferno 13 430, Dungeon 13 375, Necropolis 13 250, Rampart 12 760,
+Fortress 12 740, Stronghold 12 065. Die billigste Woche hat also 18 %
+weniger Gold als die teuerste.
 
-**Was die Messung zeigt**:
+**Strategic** (Win-Rate, Rang in Klammern; sortiert nach 1 W: Gold)
 
-- **Die Helden ordnen die Fraktionen kaum um.** Oben stehen in beiden
-  Läufen Tower, Conflux und Castle, unten Fortress, Necropolis und
-  Inferno. Die Spannweite von über 0.8 kommt aus der Wochenproduktion
-  selbst; die Helden verringern sie nur um rund 0.05.
-- **Gewinner sind die Fraktionen, deren Held eine kampfrelevante
-  Fertigkeit auf Advanced mitbringt**: Conflux, Stronghold, Inferno
-  (Offense) und Fortress (Armorer), jeweils +0.04 bis +0.11 und bei
-  beiden Solvern in dieselbe Richtung. Damacon (Dungeon) hat ebenfalls
-  Advanced Offense, bleibt aber neutral.
-- **Verlierer sind die Fraktionen mit schwachem oder unpassendem
-  Helden**: Tower (Neela, nur Basic, die halbe Ausstattung ist Scholar),
-  Necropolis (Tamika, Necromancy wirkt erst nach dem Kampf) und Rampart
-  (Jenova, Archery hilft nur den Grand Elves). Necropolis unter Greedy
-  verliert am stärksten (−0.19, −8.5 σ) und rutscht auf den letzten Platz.
-- **Castle** bleibt neutral: Sorshas Basic Leadership und Offense heben
-  sich gegen Gegner mit Advanced-Fertigkeiten ungefähr auf.
-- Die Rangliste mit Helden misst damit zu einem guten Teil die Wahl der
-  Standardhelden, nicht nur die Fraktion. Wer Fraktionen vergleichen will,
-  liest besser den Lauf ohne Helden; wer wissen will, wie stark ein
-  typischer Start ist, den mit.
+| Fraktion | 1 W: Woche | 1 W: Gold | 1 W: Held + Woche | 1 W: Held + Gold | 4 W: Woche | 4 W: Gold | 4 W: Held + Woche | 4 W: Held + Gold |
+|---|---|---|---|---|---|---|---|---|
+| Tower | 0.96 (1) | 0.82 (1) | 0.85 (2) | 0.57 (5) | 0.96 (1) | 0.77 (2) | 0.82 (2) | 0.47 (6) |
+| Conflux | 0.88 (2) | 0.76 (2) | 0.95 (1) | 0.89 (1) | 0.71 (3) | 0.69 (5) | 0.79 (3) | 0.79 (2) |
+| Stronghold | 0.38 (6) | 0.64 (3) | 0.50 (5) | 0.69 (2) | 0.37 (6) | 0.79 (1) | 0.47 (5) | 0.89 (1) |
+| Castle | 0.74 (3) | 0.63 (4) | 0.71 (3) | 0.65 (3) | 0.87 (2) | 0.70 (4) | 0.90 (1) | 0.75 (3) |
+| Rampart | 0.40 (5) | 0.55 (5) | 0.30 (6) | 0.38 (6) | 0.51 (4) | 0.70 (3) | 0.44 (6) | 0.56 (4) |
+| Dungeon | 0.51 (4) | 0.46 (6) | 0.54 (4) | 0.58 (4) | 0.48 (5) | 0.40 (6) | 0.54 (4) | 0.51 (5) |
+| Necropolis | 0.33 (7) | 0.30 (7) | 0.22 (8) | 0.19 (9) | 0.37 (7) | 0.22 (7) | 0.23 (7) | 0.17 (8) |
+| Fortress | 0.17 (8) | 0.25 (8) | 0.26 (7) | 0.32 (7) | 0.10 (9) | 0.13 (8) | 0.09 (9) | 0.17 (9) |
+| Inferno | 0.11 (9) | 0.08 (9) | 0.15 (9) | 0.20 (8) | 0.11 (8) | 0.10 (9) | 0.18 (8) | 0.18 (7) |
+
+Seitenlast im Spiegel: 1 W ohne Woche 0.067, 1 W ohne Gold 0.056, 1 W Held Woche 0.075, 1 W Held Gold 0.081, 4 W ohne Woche 0.089, 4 W ohne Gold 0.083, 4 W Held Woche 0.153, 4 W Held Gold 0.069
+
+**Greedy** (Win-Rate, Rang in Klammern; sortiert nach 1 W: Gold)
+
+| Fraktion | 1 W: Woche | 1 W: Gold | 1 W: Held + Woche | 1 W: Held + Gold | 4 W: Woche | 4 W: Gold | 4 W: Held + Woche | 4 W: Held + Gold |
+|---|---|---|---|---|---|---|---|---|
+| Tower | 0.99 (1) | 0.88 (1) | 0.94 (1) | 0.76 (1) | 0.95 (1) | 0.73 (4) | 0.87 (2) | 0.57 (5) |
+| Rampart | 0.44 (5) | 0.74 (2) | 0.40 (6) | 0.62 (5) | 0.52 (5) | 0.79 (2) | 0.45 (6) | 0.63 (4) |
+| Castle | 0.84 (2) | 0.72 (3) | 0.80 (2) | 0.74 (2) | 0.90 (2) | 0.79 (1) | 0.92 (1) | 0.82 (1) |
+| Stronghold | 0.39 (6) | 0.60 (4) | 0.45 (5) | 0.65 (4) | 0.47 (6) | 0.78 (3) | 0.50 (5) | 0.81 (2) |
+| Dungeon | 0.55 (4) | 0.51 (5) | 0.54 (4) | 0.54 (6) | 0.58 (3) | 0.46 (6) | 0.54 (4) | 0.52 (6) |
+| Conflux | 0.67 (3) | 0.50 (6) | 0.75 (3) | 0.66 (3) | 0.55 (4) | 0.50 (5) | 0.65 (3) | 0.67 (3) |
+| Necropolis | 0.31 (7) | 0.31 (7) | 0.12 (9) | 0.19 (7) | 0.17 (8) | 0.17 (8) | 0.07 (9) | 0.07 (9) |
+| Inferno | 0.16 (8) | 0.13 (8) | 0.27 (7) | 0.18 (8) | 0.31 (7) | 0.22 (7) | 0.38 (7) | 0.30 (7) |
+| Fortress | 0.12 (9) | 0.07 (9) | 0.19 (8) | 0.15 (9) | 0.05 (9) | 0.04 (9) | 0.10 (8) | 0.09 (8) |
+
+Seitenlast im Spiegel: 1 W ohne Woche 0.239, 1 W ohne Gold 0.233, 1 W Held Woche 0.181, 1 W Held Gold 0.225, 4 W ohne Woche 0.250, 4 W ohne Gold 0.289, 4 W Held Woche 0.211, 4 W Held Gold 0.272
+
+**Was die Messung zeigt** (Strategic, wo nicht anders gesagt):
+
+- **Ein guter Teil der Rangliste ist der Goldunterschied der Wochen.**
+  Mit gleichem Gold steigen die billigen Wochen: Stronghold 0.38 → 0.64,
+  Platz 6 → 3 (vier Wochen 0.37 → 0.79, Platz 1), Rampart 0.40 → 0.55
+  (vier Wochen 0.51 → 0.70, Platz 4 → 3), Fortress leicht. Die teuren
+  fallen: Tower 0.96 → 0.82 (vier Wochen 0.77), Castle um 0.11 bis 0.17,
+  Conflux bei einer Woche um 0.12, bei vier kaum. Ohne Helden schrumpft
+  der Abstand zwischen Erstem und Letztem von rund 0.85 auf 0.69 bis
+  0.74, bleibt aber groß.
+- **Rampart** liegt in der Woche nur in der Mitte, weil seine Woche 13 %
+  weniger Gold hat als die von Tower. Mit gleichem Gold ist es in der
+  oberen Hälfte (ohne Helden Strategic Platz 3 bis 5, Greedy Platz 2),
+  aber nicht vorn wie in der Einheiten-Matrix. Dort gewinnen seine
+  Einheiten einzeln je Gold; in der Armee zählen vermutlich Schützen,
+  Flächenangriffe und Fokus mehr, und Rampart hat nur einen
+  Schützen-Stack (nicht zerlegt). Mit Jenova fällt es um 0.07 bis 0.17
+  zurück, weil Advanced Archery nur den Grand Elves hilft.
+- **Helden** verschieben vor allem nach der Wahl des Standardhelden:
+  Fraktionen mit Advanced Offense oder Armorer gewinnen (Conflux,
+  Stronghold, Inferno, Fortress), Tower (Neela), Rampart (Jenova) und
+  Necropolis (Tamika) verlieren. Mit Held und gleichem Gold fällt Tower
+  bis auf Platz 5 bis 6.
+- **Unten bleiben in allen acht Läufen und bei beiden Solvern**
+  Necropolis, Fortress und Inferno (Win-Rate höchstens 0.38). Ohne
+  Animate Dead, Necromancy und Zauber fehlt Necropolis sein Hebel; auch
+  gleiches Gold hebt keine der drei über Platz 7.
+- **Greedy** stimmt in der Richtung mit Strategic überein, hat aber eine
+  viel größere Seitenlast im Spiegel (0.18 bis 0.29 gegen 0.06 bis 0.09;
+  Ausreißer Strategic 4 W mit Held und Woche 0.153). Für Ranglisten ist
+  Strategic die verlässlichere Spalte.
+
+**Gegenüber der ersten Messung vom selben Tag** (vor der Korrektur des
+Presets): Rampart bekam bis dahin 4 statt 5 Silver Pegasi. Die Korrektur
+hebt Rampart um bis zu 0.034 (Strategic ohne Held 0.389 → 0.397), alle
+anderen ändern sich um höchstens 0.016.
 
 **Gegenüber der Messung vom 2026-10-23** (5 Seeds, nur Trends, vor dem
 Umbau des Strategic-Solvers und vor Kriegsmaschinen, Teleport und den
-Kreatur-Fähigkeiten): Die Richtung hält bei Tower, Necropolis, Rampart
-und Inferno (Strategic damals 0.76 → 0.48, 0.41 → 0.29, 0.43 → 0.30,
-0.21 → 0.45), die Größe ist jetzt meist kleiner, bei Inferno deutlich
-(+0.04 statt +0.24). Dungeon gewinnt nicht mehr (damals +0.12). Conflux
-bleibt vorn, Fortress hinten.
+Kreatur-Fähigkeiten): Die Richtung des Heldeneffekts hält bei Tower,
+Necropolis, Rampart und Inferno, die Größe ist meist kleiner (Inferno
++0.04 statt +0.24). Dungeon gewinnt mit Held nicht mehr (damals +0.12).
 
-**Grenzen**: eine Woche Produktion, Standardhelden auf Level 1 ohne
-Zauber, Artefakte und Kriegsmaschinen, ohne Gelände. Mit mehr Wochen, anderen Helden
-oder Zaubern kann sich das Bild verschieben.
+**Grenzen**: Helden auf Level 1 ohne Zauber, Artefakte und
+Kriegsmaschinen, kein Gelände. Gleiches Gold misst den Kaufpreis der
+Kreaturen, nicht die Kosten der Gebäude oder die Ressourcen außer Gold.

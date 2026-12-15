@@ -95,7 +95,7 @@ class FactionMatrixExperimentTest {
         assertThat(plain).extracting(FactionArmy::gold).doesNotHaveDuplicates();
         assertThat(topped.get(1)).isEqualTo(plain.get(1));
         assertThat(topped).extracting(FactionArmy::gold)
-                .allSatisfy(gold -> assertThat(gold).isBetween(budget * 98 / 100, budget));
+                .allSatisfy(gold -> assertThat(gold).isBetween(budget - 100, budget));
     }
 
     @Test

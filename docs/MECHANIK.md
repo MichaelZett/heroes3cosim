@@ -465,9 +465,11 @@ Schnellstart stehen in der [README](../README.md).
   verschieden viel (Tower 14 680, Stronghold 12 065 Gold). Mit der
   Option wird jede Armee in ihrer Zusammensetzung auf den Goldwert der
   teuersten gewählten Woche aufgestockt: jeder Stack mit demselben
-  Faktor abgerundet, dann je eine Kreatur für die Stacks mit dem größten
-  Rest, solange sie ins Budget passt (`ArmyGold`). Der Report nennt Armee
-  und Goldwert je Fraktion. Ergebnis je Solver: Rangliste (Siege, Überlebende) und 9×9-Matrix; die
+  Faktor abgerundet, dann immer eine Kreatur für den Stack, der seinem
+  Anteil am weitesten hinterherhinkt und noch ins Budget passt, bis
+  keine mehr passt (`ArmyGold`). Was übrig bleibt, ist kleiner als die
+  billigste Kreatur der Armee. Der Report nennt Armee und Goldwert je
+  Fraktion. Ergebnis je Solver: Rangliste (Siege, Überlebende) und 9×9-Matrix; die
   Diagonale zeigt die Siegquote des Angreifers im Spiegel, dazu die
   mittlere Seitenlast Ø|Δ0,5|. Asynchron wie die Einheiten-Matrix, ein
   Lauf zur Zeit für beide Arten.

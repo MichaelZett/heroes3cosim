@@ -30,13 +30,23 @@ class ArmyGoldTest {
     }
 
     @Test
-    void the_largest_remainders_fill_up_what_the_budget_still_allows() {
-        // Faktor 1.5: abgerundet 1 Drache, 10 Elfen, 21 Centauren, 2125 Gold übrig. Der Drache passt
-        // nicht mehr, ein Elf und danach ein Centaur schon.
-        List<StackSpec> scaled = ArmyGold.scaledTo(ARMY, ArmyGold.of(ARMY) * 3 / 2);
+    void the_stack_furthest_behind_its_share_fills_up_until_nothing_fits() {
+        // Faktor 1.5: Ziel 1.5 Drachen, 10.5 Elfen, 21 Centauren; abgerundet 1/10/21, 2125 Gold übrig.
+        // Der Drache passt nicht mehr; Elfen und Centauren wachsen im gleichen Verhältnis (je +43 %),
+        // bis 65 Gold bleiben.
+        int budget = ArmyGold.of(ARMY) * 3 / 2;
 
-        assertThat(scaled).extracting(StackSpec::count).containsExactly(1, 11, 22);
-        assertThat(ArmyGold.of(scaled)).isLessThanOrEqualTo(ArmyGold.of(ARMY) * 3 / 2);
+        List<StackSpec> scaled = ArmyGold.scaledTo(ARMY, budget);
+
+        assertThat(scaled).extracting(StackSpec::count).containsExactly(1, 15, 30);
+        assertThat(budget - ArmyGold.of(scaled)).isEqualTo(65);
+    }
+
+    @Test
+    void what_is_left_is_less_than_the_cheapest_creature() {
+        List<StackSpec> scaled = ArmyGold.scaledTo(ARMY, 12_345);
+
+        assertThat(12_345 - ArmyGold.of(scaled)).isBetween(0, 89);
     }
 
     @Test
