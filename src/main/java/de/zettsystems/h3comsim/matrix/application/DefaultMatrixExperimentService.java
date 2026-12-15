@@ -9,6 +9,7 @@ import de.zettsystems.h3comsim.battle.domain.Hex;
 import de.zettsystems.h3comsim.battle.domain.ObstacleGenerator;
 import de.zettsystems.h3comsim.battle.domain.Unit;
 import de.zettsystems.h3comsim.battle.domain.UnitCatalog;
+import de.zettsystems.h3comsim.battle.domain.UnitWeeklyProduction;
 import de.zettsystems.h3comsim.battle.domain.events.Winner;
 import de.zettsystems.h3comsim.matrix.values.FactionMatchupStats;
 import de.zettsystems.h3comsim.matrix.values.MatrixReport;

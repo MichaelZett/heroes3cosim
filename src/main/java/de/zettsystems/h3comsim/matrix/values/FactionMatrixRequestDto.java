@@ -41,6 +41,11 @@ public record FactionMatrixRequestDto(
                 example = "true", defaultValue = "true", nullable = true)
         @Nullable Boolean heroes,
 
+        @Schema(description = "Jede Armee auf den Goldwert der teuersten gewählten Wochenproduktion aufstocken, "
+                + "Zusammensetzung beibehalten. Default: aus, jede Armee ist ihre Wochenproduktion.",
+                example = "false", defaultValue = "false", nullable = true)
+        @Nullable Boolean equalGold,
+
         @Schema(description = "Grundgelände wie im Army-Battle; bei null ein Feld ohne Gelände.",
                 example = "GRASS", nullable = true)
         @Nullable Terrain terrain,
@@ -56,6 +61,7 @@ public record FactionMatrixRequestDto(
                 seedsPerPair != null ? seedsPerPair : 10,
                 weeks != null ? weeks : 1,
                 heroes == null || heroes,
+                equalGold != null && equalGold,
                 terrain,
                 magicTerrain);
     }

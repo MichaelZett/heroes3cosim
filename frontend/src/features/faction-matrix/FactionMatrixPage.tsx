@@ -43,6 +43,7 @@ export default function FactionMatrixPage() {
       seedsPerPair: form.seedsPerPair,
       weeks: form.weeks,
       heroes: form.heroes,
+      equalGold: form.equalGold,
       terrain: form.terrain,
       magicTerrain: form.terrain === 'WATER' ? null : form.magicTerrain,
     });
@@ -150,6 +151,15 @@ export default function FactionMatrixPage() {
               />
               {t('factionMatrix.heroes')}
             </label>
+            <label className={CHOICE_CLASS}>
+              <input
+                type="checkbox"
+                checked={form.equalGold}
+                onChange={() => setForm({ equalGold: !form.equalGold })}
+                className="accent-amber-500"
+              />
+              {t('factionMatrix.equalGold')}
+            </label>
           </div>
           <p className="text-sm text-slate-400">
             {t('factionMatrix.scopeSummary', { factions: factions.length, sims })}
@@ -223,12 +233,22 @@ export default function FactionMatrixPage() {
               seeds: report.seedsPerPair,
               weeks: report.weeks,
               heroes: report.heroes ? t('factionMatrix.withHeroes') : t('factionMatrix.noHeroes'),
+              gold: report.equalGold
+                ? t('factionMatrix.withEqualGold')
+                : t('factionMatrix.weeklyGold'),
               terrain: report.terrain
                 ? t(`terrain.${report.terrain}`)
                 : t('factionMatrix.noTerrain'),
               elapsed: (report.elapsedMs / 1000).toFixed(1),
             })}
             {report.magicTerrain && <> · {t(`magicTerrain.${report.magicTerrain}`)}</>}
+          </p>
+          <p className="text-sm text-slate-400">
+            {t('factionMatrix.armyGold', {
+              armies: report.armies
+                .map((army) => `${t(`faction.${army.faction}`)} ${army.gold}`)
+                .join(' · '),
+            })}
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {report.matrices.map((matrix) => (

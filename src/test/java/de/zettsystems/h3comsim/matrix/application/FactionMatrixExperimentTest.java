@@ -2,9 +2,11 @@ package de.zettsystems.h3comsim.matrix.application;
 
 import de.zettsystems.h3comsim.armybattle.application.DefaultArmyBattleService;
 import de.zettsystems.h3comsim.armybattle.application.FactionPresetCatalog;
+import de.zettsystems.h3comsim.armybattle.values.StackSpec;
 import de.zettsystems.h3comsim.battle.domain.Faction;
 import de.zettsystems.h3comsim.battle.domain.SolverKind;
 import de.zettsystems.h3comsim.battle.domain.Terrain;
+import de.zettsystems.h3comsim.matrix.values.FactionArmy;
 import de.zettsystems.h3comsim.matrix.values.FactionMatrixReport;
 import de.zettsystems.h3comsim.matrix.values.FactionMatrixRequest;
 import de.zettsystems.h3comsim.matrix.values.FactionPairing;
@@ -29,7 +31,7 @@ class FactionMatrixExperimentTest {
     void every_ordered_pairing_and_the_mirror_are_played_per_solver() {
         FactionMatrixRequest request = new FactionMatrixRequest(
                 Set.of(Faction.TOWER, Faction.CASTLE, Faction.INFERNO), EnumSet.allOf(SolverKind.class),
-                2, 1, true, null, null);
+                2, 1, true, false, null, null);
         AtomicInteger progress = new AtomicInteger();
 
         FactionMatrixReport report = experiment.run(request, (completed, total) -> progress.accumulateAndGet(completed, Math::max));
@@ -59,9 +61,9 @@ class FactionMatrixExperimentTest {
     @Test
     void same_seeds_give_same_result_and_options_reach_the_battles() {
         FactionMatrixRequest heroes = new FactionMatrixRequest(Set.of(Faction.RAMPART, Faction.DUNGEON),
-                Set.of(SolverKind.STRATEGIC), 3, 1, true, Terrain.GRASS, null);
+                Set.of(SolverKind.STRATEGIC), 3, 1, true, false, Terrain.GRASS, null);
         FactionMatrixRequest bare = new FactionMatrixRequest(Set.of(Faction.RAMPART, Faction.DUNGEON),
-                Set.of(SolverKind.STRATEGIC), 3, 2, false, Terrain.GRASS, null);
+                Set.of(SolverKind.STRATEGIC), 3, 2, false, true, Terrain.GRASS, null);
 
         List<FactionPairing> first = experiment.run(heroes, ProgressListener.NOOP).matrices().getFirst().pairings();
         List<FactionPairing> again = experiment.run(heroes, ProgressListener.NOOP).matrices().getFirst().pairings();
@@ -70,8 +72,30 @@ class FactionMatrixExperimentTest {
         assertThat(again).containsExactlyElementsOf(first);
         assertThat(other.weeks()).isEqualTo(2);
         assertThat(other.heroes()).isFalse();
+        assertThat(other.equalGold()).isTrue();
         assertThat(other.terrain()).isEqualTo(Terrain.GRASS);
         assertThat(other.matrices().getFirst().pairings()).hasSize(4);
+    }
+
+    @Test
+    void armies_are_the_weekly_production_unless_equal_gold_tops_them_up() {
+        Set<Faction> towns = Set.of(Faction.TOWER, Faction.RAMPART, Faction.STRONGHOLD);
+        FactionMatrixRequest weekly = new FactionMatrixRequest(towns, Set.of(SolverKind.GREEDY), 1, 2, false,
+                false, null, null);
+        FactionMatrixRequest equal = new FactionMatrixRequest(towns, Set.of(SolverKind.GREEDY), 1, 2, false,
+                true, null, null);
+
+        List<FactionArmy> plain = experiment.run(weekly, ProgressListener.NOOP).armies();
+        List<FactionArmy> topped = experiment.run(equal, ProgressListener.NOOP).armies();
+
+        assertThat(plain).extracting(FactionArmy::faction)
+                .containsExactly(Faction.RAMPART, Faction.TOWER, Faction.STRONGHOLD);
+        assertThat(plain.getFirst().stacks()).extracting(StackSpec::count).containsExactly(2, 4, 6, 10, 14, 16, 28);
+        int budget = plain.stream().mapToInt(FactionArmy::gold).max().orElseThrow();
+        assertThat(plain).extracting(FactionArmy::gold).doesNotHaveDuplicates();
+        assertThat(topped.get(1)).isEqualTo(plain.get(1));
+        assertThat(topped).extracting(FactionArmy::gold)
+                .allSatisfy(gold -> assertThat(gold).isBetween(budget * 98 / 100, budget));
     }
 
     @Test

@@ -18,7 +18,7 @@ class FactionMatrixRequestTest {
 
     @Test
     void defaults_cover_all_towns_and_both_solvers() {
-        FactionMatrixRequest request = new FactionMatrixRequestDto(null, null, null, null, null, null, null)
+        FactionMatrixRequest request = new FactionMatrixRequestDto(null, null, null, null, null, null, null, null)
                 .toApplication();
 
         assertThat(request.factions()).hasSize(9).doesNotContain(Faction.NEUTRAL);
@@ -26,6 +26,7 @@ class FactionMatrixRequestTest {
         assertThat(request.seedsPerPair()).isEqualTo(10);
         assertThat(request.weeks()).isOne();
         assertThat(request.heroes()).isTrue();
+        assertThat(request.equalGold()).isFalse();
         assertThat(request.totalSims()).isEqualTo(81 * 10 * 2);
     }
 
@@ -34,17 +35,17 @@ class FactionMatrixRequestTest {
         Set<Faction> one = Set.of(Faction.CASTLE);
         Set<Faction> neutral = Set.of(Faction.CASTLE, Faction.NEUTRAL);
         Set<SolverKind> none = Set.of();
-        assertThatThrownBy(() -> new FactionMatrixRequest(one, ONE, 1, 1, true, null, null))
+        assertThatThrownBy(() -> new FactionMatrixRequest(one, ONE, 1, 1, true, false, null, null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FactionMatrixRequest(neutral, ONE, 1, 1, true, null, null))
+        assertThatThrownBy(() -> new FactionMatrixRequest(neutral, ONE, 1, 1, true, false, null, null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FactionMatrixRequest(TWO, none, 1, 1, true, null, null))
+        assertThatThrownBy(() -> new FactionMatrixRequest(TWO, none, 1, 1, true, false, null, null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FactionMatrixRequest(TWO, ONE, 0, 1, true, null, null))
+        assertThatThrownBy(() -> new FactionMatrixRequest(TWO, ONE, 0, 1, true, false, null, null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FactionMatrixRequest(TWO, ONE, 1, 0, true, null, null))
+        assertThatThrownBy(() -> new FactionMatrixRequest(TWO, ONE, 1, 0, true, false, null, null))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new FactionMatrixRequest(TWO, ONE, 1, 1, true, Terrain.WATER,
+        assertThatThrownBy(() -> new FactionMatrixRequest(TWO, ONE, 1, 1, true, false, Terrain.WATER,
                 MagicTerrain.MAGIC_PLAINS)).isInstanceOf(IllegalArgumentException.class);
     }
 }

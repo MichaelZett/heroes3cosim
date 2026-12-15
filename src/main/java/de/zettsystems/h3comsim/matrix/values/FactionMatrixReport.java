@@ -22,11 +22,17 @@ public record FactionMatrixReport(
         @Schema(description = "Mit Standardhelden oder ohne Helden")
         boolean heroes,
 
+        @Schema(description = "Armeen auf den Goldwert der teuersten Wochenproduktion aufgestockt")
+        boolean equalGold,
+
         @Schema(description = "Grundgelände oder null", nullable = true)
         @Nullable Terrain terrain,
 
         @Schema(description = "Magisches Gelände oder null", nullable = true)
         @Nullable MagicTerrain magicTerrain,
+
+        @Schema(description = "Armeen der Fraktionen in Matrix-Reihenfolge, mit Goldwert")
+        List<FactionArmy> armies,
 
         @Schema(description = "Je gewähltem Solver eine Matrix, Greedy vor Strategic")
         List<SolverMatrix> matrices,
@@ -36,6 +42,7 @@ public record FactionMatrixReport(
 ) {
     public FactionMatrixReport {
         factions = List.copyOf(factions);
+        armies = List.copyOf(armies);
         matrices = List.copyOf(matrices);
     }
 }

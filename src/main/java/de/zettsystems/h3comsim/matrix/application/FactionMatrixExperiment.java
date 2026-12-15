@@ -8,6 +8,7 @@ import de.zettsystems.h3comsim.armybattle.values.StackSpec;
 import de.zettsystems.h3comsim.battle.domain.BattleResult;
 import de.zettsystems.h3comsim.battle.domain.Faction;
 import de.zettsystems.h3comsim.battle.domain.SolverKind;
+import de.zettsystems.h3comsim.matrix.values.FactionArmy;
 import de.zettsystems.h3comsim.matrix.values.FactionMatrixReport;
 import de.zettsystems.h3comsim.matrix.values.FactionMatrixRequest;
 import de.zettsystems.h3comsim.matrix.values.FactionPairing;
@@ -29,7 +30,7 @@ import java.util.concurrent.atomic.LongAdder;
 
 /**
  * Rechnet die Faction-Matrix: jede Wochenproduktion aus den Presets gegen jede, in beiden Rollen
- * und im Spiegel, je Solver. Jeder Kampf läuft wie im Army-Battle-Endpunkt (Gelände, Hindernisse,
+ * und im Spiegel, je Solver; auf Wunsch jede Armee auf dasselbe Gold aufgestockt. Jeder Kampf läuft wie im Army-Battle-Endpunkt (Gelände, Hindernisse,
  * Standardheld) über {@link ArmyBattleService#outcome}. Der Seed hängt nur an Paarung und Nummer,
  * nicht am Solver — beide Solver kämpfen auf denselben Feldern.
  */
@@ -54,7 +55,10 @@ class FactionMatrixExperiment {
     FactionMatrixReport run(FactionMatrixRequest request, ProgressListener listener) {
         long start = System.nanoTime();
         List<Faction> factions = Arrays.stream(Faction.values()).filter(request.factions()::contains).toList();
-        List<ArmySpec> armies = factions.stream().map(faction -> army(faction, request)).toList();
+        List<FactionArmy> lineup = lineup(factions, request);
+        List<ArmySpec> armies = lineup.stream()
+                .map(army -> request.heroes() ? new ArmySpec(army.stacks()) : ArmySpec.withoutHero(army.stacks()))
+                .toList();
         AtomicInteger completed = new AtomicInteger();
         int total = request.totalSims();
         List<SolverMatrix> matrices = new ArrayList<>();
@@ -67,15 +71,29 @@ class FactionMatrixExperiment {
             }
         }
         return new FactionMatrixReport(factions, request.seedsPerPair(), request.weeks(), request.heroes(),
-                request.terrain(), request.magicTerrain(), matrices, (System.nanoTime() - start) / 1_000_000L);
+                request.equalGold(), request.terrain(), request.magicTerrain(), lineup, matrices,
+                (System.nanoTime() - start) / 1_000_000L);
     }
 
-    /** Die Wochenproduktion der Fraktion, vervielfacht, mit ihrem Standardhelden oder ohne Helden. */
-    private ArmySpec army(Faction faction, FactionMatrixRequest request) {
-        List<StackSpec> stacks = presets.byFaction(faction).stacks().stream()
-                .map(stack -> new StackSpec(stack.unitName(), stack.count() * request.weeks()))
+    /**
+     * Die Wochenproduktion jeder Fraktion, vervielfacht; mit gleichem Gold auf den Goldwert der
+     * teuersten aufgestockt.
+     */
+    private List<FactionArmy> lineup(List<Faction> factions, FactionMatrixRequest request) {
+        List<List<StackSpec>> weekly = factions.stream().map(faction -> weekly(faction, request.weeks())).toList();
+        int budget = weekly.stream().mapToInt(ArmyGold::of).max().orElse(0);
+        List<FactionArmy> lineup = new ArrayList<>(factions.size());
+        for (int i = 0; i < factions.size(); i++) {
+            List<StackSpec> stacks = request.equalGold() ? ArmyGold.scaledTo(weekly.get(i), budget) : weekly.get(i);
+            lineup.add(new FactionArmy(factions.get(i), ArmyGold.of(stacks), stacks));
+        }
+        return lineup;
+    }
+
+    private List<StackSpec> weekly(Faction faction, int weeks) {
+        return presets.byFaction(faction).stacks().stream()
+                .map(stack -> new StackSpec(stack.unitName(), stack.count() * weeks))
                 .toList();
-        return request.heroes() ? new ArmySpec(stacks) : ArmySpec.withoutHero(stacks);
     }
 
     /** Alle Kämpfe eines Solvers; Zelle [i][j]: Fraktion i greift Fraktion j an. */

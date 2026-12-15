@@ -16,6 +16,7 @@ export interface FactionMatrixForm {
   seedsPerPair: number;
   weeks: number;
   heroes: boolean;
+  equalGold: boolean;
   terrain: Terrain | null;
   magicTerrain: MagicTerrain | null;
 }
@@ -34,6 +35,7 @@ const DEFAULT_FORM: FactionMatrixForm = {
   seedsPerPair: 10,
   weeks: 1,
   heroes: true,
+  equalGold: false,
   terrain: null,
   magicTerrain: null,
 };
@@ -50,6 +52,11 @@ export const useFactionMatrixStore = create<FactionMatrixStore>()(
     {
       name: 'heroes3cosim.faction-matrix-form',
       partialize: (state) => ({ form: state.form }),
+      // Gespeicherte Formulare älterer Stände kennen neue Felder noch nicht.
+      merge: (persisted, current) => ({
+        ...current,
+        form: { ...DEFAULT_FORM, ...(persisted as Partial<FactionMatrixStore> | undefined)?.form },
+      }),
     },
   ),
 );

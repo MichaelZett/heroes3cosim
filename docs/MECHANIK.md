@@ -461,16 +461,24 @@ Schnellstart stehen in der [README](../README.md).
   beide). Jeder Kampf läuft wie im Army-Battle-Endpunkt: Gelände und
   magisches Gelände wählbar, Hindernisse aus dem Seed, Standardheld der
   Fraktion oder ohne Helden. Beide Solver kämpfen mit denselben Seeds.
-  Ergebnis je Solver: Rangliste (Siege, Überlebende) und 9×9-Matrix; die
+  **Gleiches Gold** (`equalGold`): Die Wochenproduktionen kosten je Stadt
+  verschieden viel (Tower 14 680, Stronghold 12 065 Gold). Mit der
+  Option wird jede Armee in ihrer Zusammensetzung auf den Goldwert der
+  teuersten gewählten Woche aufgestockt: jeder Stack mit demselben
+  Faktor abgerundet, dann je eine Kreatur für die Stacks mit dem größten
+  Rest, solange sie ins Budget passt (`ArmyGold`). Der Report nennt Armee
+  und Goldwert je Fraktion. Ergebnis je Solver: Rangliste (Siege, Überlebende) und 9×9-Matrix; die
   Diagonale zeigt die Siegquote des Angreifers im Spiegel, dazu die
   mittlere Seitenlast Ø|Δ0,5|. Asynchron wie die Einheiten-Matrix, ein
   Lauf zur Zeit für beide Arten.
 - **Army-vs-Army-Modus** — bis zu 7 Stacks pro Seite auf einer
   Spawn-Spalte (Reihen `{0, 2, 4, 5, 6, 8, 10}`), Zugreihenfolge wie im
   Rundenablauf beschrieben. Jede Armee führt ein Held (ohne Auswahl der
-  Standardheld ihrer Fraktion) oder kämpft ohne Helden. Hartkodierte
-  Wochenproduktions-Presets pro Faction (CASTLE, RAMPART, …, CONFLUX)
-  als Default-Composition, frei überstellbar via 7-Slot-Editor.
+  Standardheld ihrer Fraktion) oder kämpft ohne Helden. Presets je
+  Faction (CASTLE, RAMPART, …, CONFLUX) mit der Upgrade-Einheit jedes
+  Tiers; die Stückzahlen kommen aus `UnitWeeklyProduction` (RoE-/AB-Manual),
+  derselben Tabelle wie in der Einheiten-Matrix. Frei überstellbar via
+  7-Slot-Editor.
   **Taktische Aufstellung statt Slot-Direct**: `SpawnLayout`
   positioniert Schützen nach `unit.health()` aufsteigend auf die
   äußersten Reihen (zerbrechlichster Schütze in die Ecke — weniger
@@ -513,7 +521,7 @@ Schnellstart stehen in der [README](../README.md).
   Step/Pause/Speed-Slider + Rückspiel mit getauschten Seiten),
   Matrix-Auswertung (Faction-/Unit-Excludes, sortierbare Ergebnis-
   Tabelle), Faction-Matrix (Städte, Solver, Seeds, Wochen, Helden,
-  Gelände; Rangliste und farbige Matrix je Solver), Army-vs-Army (Faction-Preset-Picker + 7-Slot-Editor pro
+  gleiches Gold, Gelände; Rangliste und farbige Matrix je Solver), Army-vs-Army (Faction-Preset-Picker + 7-Slot-Editor pro
   Seite, Replay rendert bis zu 14 Tokens, Combat-Log mit Stack-
   Namen-Auflösung). Deutsch und Englisch umschaltbar.
 - **Deterministisch über Seed**: gleicher Seed → identische
