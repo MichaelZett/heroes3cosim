@@ -3,6 +3,7 @@ package de.zettsystems.h3comsim.battle.domain;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -96,5 +97,14 @@ class BattlefieldTest {
         Hex target = new Hex(14, 5);
         Hex result = field.moveToward(from, target, 10, Movement.GROUND);
         assertThat(result).isEqualTo(from);
+    }
+
+    @Test
+    void obstacles_keep_a_fixed_reading_order() {
+        // Set.of würfelt die Reihenfolge je JVM-Start; das Feld legt sie Reihe für Reihe fest.
+        Battlefield rocky = new Battlefield(15, 11, Set.of(new Hex(3, 4), new Hex(1, 2), new Hex(0, 4)));
+
+        assertThat(rocky.obstacles()).containsExactly(new Hex(1, 2), new Hex(0, 4), new Hex(3, 4));
+        assertThat(rocky).isEqualTo(new Battlefield(15, 11, Set.of(new Hex(0, 4), new Hex(3, 4), new Hex(1, 2))));
     }
 }

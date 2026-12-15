@@ -3,7 +3,6 @@ package de.zettsystems.h3comsim.battle.domain;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Die Felder der Stadtbefestigung. Grundlage sind die Feldnummern des Spiels, wie sie die freie
@@ -43,7 +42,7 @@ final class SiegeLayout {
     }
 
     private static Set<Hex> hexes(int... indices) {
-        return Arrays.stream(indices).mapToObj(SiegeLayout::h3).collect(Collectors.toUnmodifiableSet());
+        return Battlefield.ordered(Arrays.stream(indices).mapToObj(SiegeLayout::h3).toList());
     }
 
     /** Steht das Feld außerhalb der Mauern (auf der Seite des Angreifers)? */

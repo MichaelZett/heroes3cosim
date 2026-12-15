@@ -207,8 +207,8 @@ public final class TerrainObstacles {
     /** Die blockierten Felder und die einzeln entfernbaren Hindernisse (ohne Klippen). */
     public record Layout(Set<Hex> blocked, List<Set<Hex>> removable) {
         public Layout {
-            blocked = Set.copyOf(blocked);
-            removable = List.copyOf(removable);
+            blocked = Battlefield.ordered(blocked);
+            removable = removable.stream().map(Battlefield::ordered).toList();
         }
     }
 

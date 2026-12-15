@@ -392,7 +392,7 @@ public class BattleSetup {
      * Hindernisfeld eines (zufällige Felsen).
      */
     public BattleSetup obstacleGroups(List<Set<Hex>> groups) {
-        this.obstacleGroups = groups.stream().map(Set::copyOf).toList();
+        this.obstacleGroups = groups.stream().map(Battlefield::ordered).toList();
         return this;
     }
 

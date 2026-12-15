@@ -1,6 +1,10 @@
 package de.zettsystems.h3comsim.battle.domain;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -22,9 +26,23 @@ import java.util.Set;
  */
 public record Battlefield(int width, int height, Set<Hex> obstacles) {
 
+    /** Lesereihenfolge: Reihe für Reihe, darin nach Spalte. */
+    private static final Comparator<Hex> READING_ORDER = Comparator.comparingInt(Hex::r).thenComparingInt(Hex::q);
+
     public Battlefield {
         Objects.requireNonNull(obstacles, "obstacles");
-        obstacles = Set.copyOf(obstacles);
+        obstacles = ordered(obstacles);
+    }
+
+    /**
+     * Unveränderliche Kopie in fester Reihenfolge. {@code Set.copyOf} würfelt die Reihenfolge bei
+     * jedem JVM-Start neu; wer über Hindernisse läuft (Replay, Remove Obstacle), sähe sonst bei
+     * gleichem Seed mal diese, mal jene Folge.
+     */
+    static Set<Hex> ordered(Collection<Hex> hexes) {
+        List<Hex> sorted = new ArrayList<>(hexes);
+        sorted.sort(READING_ORDER);
+        return Collections.unmodifiableSet(new LinkedHashSet<>(sorted));
     }
 
     public static final Battlefield STANDARD = new Battlefield(15, 11, Set.of());
