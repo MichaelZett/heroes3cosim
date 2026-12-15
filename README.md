@@ -32,8 +32,8 @@ Schnitt?
 - **HTTP-API** mit Swagger-UI.
 
 Alle Regeln im Detail mit Quellen und Messungen:
-[docs/MECHANIK.md](docs/MECHANIK.md). Erste Ergebnisse der
-Einheiten-Matrix: [docs/ERKENNTNISSE.md](docs/ERKENNTNISSE.md).
+[docs/MECHANIK.md](docs/MECHANIK.md). Ergebnisse der
+Einheiten- und Faction-Matrix: [docs/ERKENNTNISSE.md](docs/ERKENNTNISSE.md).
 
 ## Schnellstart
 
