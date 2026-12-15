@@ -126,7 +126,7 @@ public class Stack {
         return position;
     }
 
-    public void moveTo(Hex position) {
+    void moveTo(Hex position) {
         this.position = Objects.requireNonNull(position, "position");
     }
 
@@ -205,7 +205,7 @@ public class Stack {
         return shotsRemaining;
     }
 
-    public void useShot() {
+    void useShot() {
         if (shotsRemaining > 0 && !unlimitedAmmo) {
             shotsRemaining--;
         }
@@ -346,7 +346,7 @@ public class Stack {
         return base;
     }
 
-    public void defend() {
+    void defend() {
         defending = true;
     }
 
@@ -468,7 +468,7 @@ public class Stack {
         return waitedThisTurn;
     }
 
-    public void markWaited() {
+    void markWaited() {
         waitedThisTurn = true;
     }
 
@@ -477,7 +477,7 @@ public class Stack {
         return actedThisTurn;
     }
 
-    public void markActed() {
+    void markActed() {
         actedThisTurn = true;
     }
 
@@ -591,7 +591,7 @@ public class Stack {
      *
      * @return tatsächlich geheilte Lebenspunkte
      */
-    public int healTop(int amount) {
+    int healTop(int amount) {
         int healed = Math.min(amount, topMissingHealth());
         topUnitCurrentHealth += healed;
         return healed;
@@ -616,7 +616,7 @@ public class Stack {
         return WarMachine.isMachine(unit);
     }
 
-    public void recordRetaliation() {
+    void recordRetaliation() {
         retaliationsThisTurn++;
     }
 
@@ -665,7 +665,7 @@ public class Stack {
         return morale < 0 && rng.nextInt(1000) < ArmyMorale.triggerChancePerMille(-morale);
     }
 
-    public void takeDamage(int baseDamage, Set<UnitSpeciality> attackerSpecialities) {
+    void takeDamage(int baseDamage, Set<UnitSpeciality> attackerSpecialities) {
         if (cloneOf != null && baseDamage > 0) {
             // Clone (heroes.thelazy.net): der Klon vergeht beim ersten Schaden, ohne Vergeltung.
             vanish();
@@ -714,7 +714,7 @@ public class Stack {
                 .mapToInt(Hatred::percent).max().orElse(0);
     }
 
-    public void loseTopCreatures(int killCount) {
+    void loseTopCreatures(int killCount) {
         int actualKills = Math.min(killCount, aliveCount);
         aliveCount -= actualKills;
         topUnitCurrentHealth = aliveCount > 0 ? maxHealth() : 0;
@@ -727,7 +727,7 @@ public class Stack {
      * Partielle Resurrects gibt es nicht — ein Rest unterhalb {@link #maxHealth()}
      * verfällt. Liefert die tatsächlich verwendete Heilmenge (für Diagnose-Tests).
      */
-    public int heal(int hp) {
+    int heal(int hp) {
         if (hp <= 0) {
             return 0;
         }
@@ -768,7 +768,7 @@ public class Stack {
      * Gegenstück aufgehoben (Bless/Curse, Haste/Slow, Fortune/Misfortune, Mirth/Sorrow).
      * Disrupting Ray stapelt sich und hält den ganzen Kampf.
      */
-    public void applySpell(Spell spell, SkillLevel level, int rounds) {
+    void applySpell(Spell spell, SkillLevel level, int rounds) {
         applySpell(spell, level, rounds, 0);
     }
 
@@ -776,7 +776,7 @@ public class Stack {
      * Wie {@link #applySpell(Spell, SkillLevel, int)}, mit Zusatzpunkten aus der Spezialität des
      * Zaubernden ({@link HeroSpecialty#spellEffectBonus}).
      */
-    public void applySpell(Spell spell, SkillLevel level, int rounds, int bonus) {
+    void applySpell(Spell spell, SkillLevel level, int rounds, int bonus) {
         Spell opposite = OPPOSITES.get(spell);
         if (opposite != null) {
             spells.remove(opposite);
@@ -815,7 +815,7 @@ public class Stack {
     }
 
     /** Entfernt die passenden Zauber und liefert, wie viele es waren. */
-    public int removeSpells(Predicate<Spell> which) {
+    int removeSpells(Predicate<Spell> which) {
         int before = spells.size();
         spells.keySet().removeIf(which);
         return before - spells.size();
@@ -828,7 +828,7 @@ public class Stack {
      *
      * @return Attack in Prozent für den Gegenschlag auf diesen Angriff; 100 ohne Blind
      */
-    public int wakeFromBlind() {
+    int wakeFromBlind() {
         ActiveSpell blind = spells.remove(Spell.BLIND);
         return blind == null ? 100 : blind.byLevel(50, 25, 0);
     }
@@ -874,7 +874,7 @@ public class Stack {
         return aliveCount > 0 && !resurrectionUsed && unit.hasSpeciality(UnitSpeciality.RESURRECTION);
     }
 
-    public void markResurrectionUsed() {
+    void markResurrectionUsed() {
         resurrectionUsed = true;
     }
 
@@ -883,7 +883,7 @@ public class Stack {
         return aliveCount > 0 && !demonsRaised && unit.hasSpeciality(UnitSpeciality.RAISE_DEMONS);
     }
 
-    public void markDemonsRaised() {
+    void markDemonsRaised() {
         demonsRaised = true;
     }
 
@@ -892,7 +892,7 @@ public class Stack {
      * die Pit Lords machen aus den Toten Dämonen. Der Stack beginnt frisch: volle Lebenspunkte,
      * keine Zustände, {@code count} ist seine neue Start-Stärke.
      */
-    public void riseAs(Unit newUnit, int count) {
+    void riseAs(Unit newUnit, int count) {
         if (aliveCount > 0) {
             throw new IllegalStateException(getName() + " lebt noch und kann nicht auferstehen");
         }
@@ -1013,7 +1013,7 @@ public class Stack {
         LOG.debug("{} wird durch Wiedergeburt mit {} Einheiten zurueckgebracht.", getName(), restored);
     }
 
-    public void petrify() {
+    void petrify() {
         petrified = true;
         petrifiedCounter = 3;
     }
@@ -1023,12 +1023,12 @@ public class Stack {
         acidHits++;
     }
 
-    public void curse() {
+    void curse() {
         cursed = true;
         cursedCounter = 3;
     }
 
-    public void poison() {
+    void poison() {
         poisoned = true;
         poisonedCounter = 3;
     }
@@ -1037,7 +1037,7 @@ public class Stack {
         return poisoned;
     }
 
-    public void disease() {
+    void disease() {
         diseased = true;
         diseasedCounter = 3;
     }
@@ -1046,7 +1046,7 @@ public class Stack {
         return diseased;
     }
 
-    public void age() {
+    void age() {
         aged = true;
         topUnitCurrentHealth = Math.max(1, topUnitCurrentHealth / 2);
     }
@@ -1055,7 +1055,7 @@ public class Stack {
         return aged;
     }
 
-    public void endTurn() {
+    void endTurn() {
         // Defend gilt nur für die laufende Runde — nächste Runde gibt's wieder Base-Defense.
         defending = false;
         waitedThisTurn = false;
