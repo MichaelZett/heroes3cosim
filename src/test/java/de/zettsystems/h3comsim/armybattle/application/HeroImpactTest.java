@@ -48,6 +48,8 @@ import java.util.Set;
  * Report unter {@code build/reports/hero-impact.md}.
  */
 @EnabledIfSystemProperty(named = "h3.harness", matches = "hero-impact")
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class HeroImpactTest {
 
     private static final int SEEDS_PER_PAIR = 40;

@@ -37,6 +37,8 @@ import java.util.concurrent.Future;
  * Report unter {@code build/reports/siege-impact.md}.
  */
 @EnabledIfSystemProperty(named = "h3.harness", matches = "siege-impact")
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class SiegeImpactTest {
 
     private static final int SEEDS = 40;

@@ -164,4 +164,14 @@ class LuckTest {
             return bound == 1000 ? 0 : super.nextInt(bound);
         }
     }
+
+    @Test
+    void fortune_gain_is_capped_by_the_luck_maximum() {
+        assertThat(HeroSpellcasting.fortuneLuckGain(SkillLevel.BASIC, 0, 0)).isOne();
+        assertThat(HeroSpellcasting.fortuneLuckGain(SkillLevel.EXPERT, 0, 0)).isEqualTo(2);
+        assertThat(HeroSpellcasting.fortuneLuckGain(SkillLevel.BASIC, 3, 0)).as("Spezialist").isEqualTo(3);
+        assertThat(HeroSpellcasting.fortuneLuckGain(SkillLevel.EXPERT, 0, ArmyLuck.MAX - 1)).isOne();
+        // Bei vollem Glück kreuzen sich die Grenzen; das Ergebnis ist 0, keine Exception wie bei Math.clamp.
+        assertThat(HeroSpellcasting.fortuneLuckGain(SkillLevel.EXPERT, 3, ArmyLuck.MAX)).isZero();
+    }
 }

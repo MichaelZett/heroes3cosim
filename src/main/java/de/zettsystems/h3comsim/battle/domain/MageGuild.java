@@ -149,11 +149,11 @@ public final class MageGuild {
 
     /**
      * Die Zauber einer Gildenstufe, zufällig nach den Gewichten der Stadt gezogen, ohne
-     * Zurücklegen; leer, wenn die Stadt die Stufe nicht bauen kann.
+     * Zurücklegen; leer, wenn die Stadt die Stufe nicht bauen kann oder es sie nicht gibt.
      */
     static Set<Spell> draw(Faction faction, int level, RandomGenerator rng) {
         Set<Spell> drawn = EnumSet.noneOf(Spell.class);
-        if (level > maxLevel(faction)) {
+        if (level < 1 || level > maxLevel(faction)) {
             return drawn;
         }
         List<Spell> pool = new ArrayList<>(spellsOfLevel(faction, level));

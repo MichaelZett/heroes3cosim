@@ -58,6 +58,8 @@ import java.util.Set;
  * Reports unter {@code build/reports/war-machine-impact.md} und {@code war-machine-targets.md}.
  */
 @EnabledIfSystemProperty(named = "h3.harness", matches = "war-machine-impact")
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class WarMachineImpactTest {
 
     private static final int SEEDS_PER_PAIR = 80;

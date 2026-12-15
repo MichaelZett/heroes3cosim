@@ -53,6 +53,8 @@ import java.util.function.Function;
  * Report unter {@code build/reports/mage-matrix.md}.
  */
 @EnabledIfSystemProperty(named = "h3.harness", matches = "mage-matrix")
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class MageMatrixTest {
 
     private static final int SEEDS_PER_PAIR = 40;

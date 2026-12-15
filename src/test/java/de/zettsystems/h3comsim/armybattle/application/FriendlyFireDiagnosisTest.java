@@ -48,6 +48,8 @@ import java.util.Set;
  * "-Ph3.harness=friendly-fire"}.
  */
 @EnabledIfSystemProperty(named = "h3.harness", matches = "friendly-fire")
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class FriendlyFireDiagnosisTest {
 
     private static final int SEEDS_PER_PAIR = 10;

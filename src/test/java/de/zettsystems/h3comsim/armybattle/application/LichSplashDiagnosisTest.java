@@ -40,6 +40,8 @@ import java.util.Set;
  * Ergebnis: {@code build/reports/lich-splash-diagnosis.md}. Falsifiziert oder bestätigt
  * die Hypothese durch konkrete Splash-Hit-Zahlen statt aggregierter Win-Rates.
  */
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class LichSplashDiagnosisTest {
 
     private static final int SEEDS = 30;

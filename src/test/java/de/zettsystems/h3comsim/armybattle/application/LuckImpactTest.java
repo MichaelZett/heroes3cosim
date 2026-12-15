@@ -47,6 +47,8 @@ import java.util.TreeMap;
  * Report unter {@code build/reports/luck-impact.md}.
  */
 @EnabledIfSystemProperty(named = "h3.harness", matches = "luck-impact")
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class LuckImpactTest {
 
     private static final int SEEDS_PER_PAIR = 80;

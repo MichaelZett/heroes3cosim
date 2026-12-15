@@ -218,7 +218,8 @@ sonar {
         // Die Report-Generatoren (Impact-Läufe, Solver-Duell, Diagnosen, Layout-Vergleich) ruhen per
         // @Disabled/@EnabledIfSystemProperty, schreiben nur einen Bericht und assertieren bewusst
         // nichts; als Tests analysiert erzeugen sie Dauer-Findings (S2699). Sonar-Muster kennen
-        // keine {a,b}-Klammern, deshalb jede Klasse einzeln.
+        // keine {a,b}-Klammern, deshalb jede Klasse einzeln. SonarCloud (Automatic Analysis) liest
+        // diese Datei nicht; dort wirkt das @SuppressWarnings("java:S2699") an den Klassen.
         def harnessDir = 'src/test/java/de/zettsystems/h3comsim/armybattle/application/'
         property 'sonar.test.exclusions', [
                 'FactionMechanicsDiagnosis',

@@ -47,6 +47,8 @@ import java.util.Set;
  * <p>Snapshot landet unter {@code build/reports/faction-mechanics.md} und ist Basis
  * für Faction-Balance-Hypothesen (NEC-Stärke, DUN-Schwäche etc.).
  */
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class FactionMechanicsDiagnosisTest {
 
     private static final int SEEDS_PER_PAIR = 10;

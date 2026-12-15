@@ -44,6 +44,8 @@ import java.util.TreeMap;
  * Report unter {@code build/reports/level-impact.md}.
  */
 @EnabledIfSystemProperty(named = "h3.harness", matches = "level-impact")
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class HeroLevelImpactTest {
 
     private static final int SEEDS_PER_PAIR = 80;

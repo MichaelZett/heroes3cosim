@@ -42,6 +42,8 @@ import java.util.concurrent.atomic.LongAdder;
  * <p>9 × 9 × {@value #SEEDS_PER_PAIR} × 2 Layouts = 810 Sims bei SEEDS_PER_PAIR=5.
  * Report unter {@code build/reports/spawn-layout-comparison.md}.
  */
+// Report-Generator: schreibt einen Bericht und assertiert bewusst nichts.
+@SuppressWarnings("java:S2699")
 class SpawnLayoutComparisonTest {
 
     private static final int SEEDS_PER_PAIR = 5;
