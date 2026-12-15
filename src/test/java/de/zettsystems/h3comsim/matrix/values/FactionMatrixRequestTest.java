@@ -31,6 +31,24 @@ class FactionMatrixRequestTest {
     }
 
     @Test
+    void given_values_replace_the_defaults() {
+        FactionMatrixRequest request = new FactionMatrixRequestDto(TWO, ONE, 4, 3, false, true, Terrain.GRASS,
+                null).toApplication();
+
+        assertThat(request.factions()).isEqualTo(TWO);
+        assertThat(request.solvers()).isEqualTo(ONE);
+        assertThat(request.seedsPerPair()).isEqualTo(4);
+        assertThat(request.weeks()).isEqualTo(3);
+        assertThat(request.heroes()).isFalse();
+        assertThat(request.equalGold()).isTrue();
+        assertThat(request.terrain()).isEqualTo(Terrain.GRASS);
+        FactionMatrixRequest plain = new FactionMatrixRequestDto(TWO, ONE, 4, 3, true, false, null, null)
+                .toApplication();
+        assertThat(plain.heroes()).isTrue();
+        assertThat(plain.equalGold()).isFalse();
+    }
+
+    @Test
     void invalid_requests_are_rejected() {
         Set<Faction> one = Set.of(Faction.CASTLE);
         Set<Faction> neutral = Set.of(Faction.CASTLE, Faction.NEUTRAL);

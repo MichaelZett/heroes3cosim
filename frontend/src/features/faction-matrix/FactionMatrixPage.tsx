@@ -246,7 +246,7 @@ export default function FactionMatrixPage() {
           <p className="text-sm text-slate-400">
             {t('factionMatrix.armyGold', {
               armies: report.armies
-                .map((army) => `${t(`faction.${army.faction}`)} ${army.gold}`)
+                .map((army) => [t(`faction.${army.faction}`), army.gold].join(' '))
                 .join(' · '),
             })}
           </p>
