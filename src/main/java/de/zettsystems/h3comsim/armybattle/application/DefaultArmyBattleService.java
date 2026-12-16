@@ -273,7 +273,9 @@ public class DefaultArmyBattleService implements ArmyBattleService {
         if (army.skillChoice() != SkillChoice.COMBAT) {
             return null;
         }
-        return CombatSkills.forArmy(hero, stacks.stream().map(Stack::unit).toList(), machines(army, hero));
+        // Der Held steht hier fest, seine Maschinen sind die der Armee.
+        return CombatSkills.forArmy(hero, stacks.stream().map(Stack::unit).toList(),
+                Objects.requireNonNullElse(army.warMachines(), Set.of()));
     }
 
     private static CollectedBonus bonusOf(ArmySpec army) {
