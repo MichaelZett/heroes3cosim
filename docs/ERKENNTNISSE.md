@@ -193,3 +193,136 @@ Necropolis, Rampart und Inferno, die Größe ist meist kleiner (Inferno
 **Grenzen**: Helden auf Level 1 ohne Zauber, Artefakte und
 Kriegsmaschinen, kein Gelände. Gleiches Gold misst den Kaufpreis der
 Kreaturen, nicht die Kosten der Gebäude oder die Ressourcen außer Gold.
+
+## Faction-Matrix: Magier, Heldenlevel, Kriegsmaschinen, Gelände
+
+Stand: 2026-12-16. Dieselbe Faction-Matrix wie oben, jetzt mit den Helden,
+die der Simulator schon kann. Nur Strategic, 40 Seeds je geordneter
+Paarung, gleiches Gold, wo nicht anders gesagt (32 Läufe, je 20–70 s).
+Je Fraktion 640 Kämpfe ohne Spiegel, eine Differenz von 0.05 sind knapp
+2 σ.
+
+- **K / M**: Anführer ist der Standardheld (Kämpfer ohne Zauberbuch, wie
+  oben) oder der Magier der Fraktion (`HeroCatalog.mageFor`: Caitlin,
+  Elleshar, Aine, Ayden, Nagash, Sephinroth, Dessa, Andra, Gelare; mit
+  Zauberbuch aus der Magiergilde).
+- **L1 / L10 / L20**: Heldenlevel. Über Level 1 steigt der Held je Kampf
+  zufällig auf wie im Spiel (Primärwerte, Fertigkeiten, Zauber aus der
+  Gilde), gewürfelt aus dem Seed des Kampfes.
+- **KM**: jeder Held mit Ballista, Munitionswagen und Sanitätszelt.
+- **Heim**: jeder Kampf auf dem Heimatgelände des Verteidigers (Bonus für
+  dessen Kreaturen, Hindernisse des Geländes); beide Rollen werden
+  gespielt, jede Fraktion kämpft also gleich oft daheim.
+- **Woche**: ohne gleiches Gold, jede Armee ist ihre Wochenproduktion.
+
+K L1 ist bitgleich zur Spalte „Held + Gold“ der Tabelle oben.
+Neu messen über die Oberfläche oder `POST /api/experiments/faction-matrix`
+mit z. B. `{"seedsPerPair": 40, "solvers": ["STRATEGIC"], "weeks": 4,
+"equalGold": true, "leader": "MAGE", "heroLevel": 20, "warMachines": true,
+"homeTerrain": true}`.
+
+**1 Woche, gleiches Gold: Kämpfer und Magier** (Win-Rate, Rang in Klammern; sortiert nach M L20)
+
+| Fraktion | K L1 | K L10 | K L20 | M L1 | M L10 | M L20 |
+|---|---|---|---|---|---|---|
+| Conflux | 0.89 (1) | 0.79 (2) | 0.75 (2) | 0.96 (1) | 0.89 (1) | 0.88 (1) |
+| Dungeon | 0.58 (4) | 0.48 (5) | 0.46 (6) | 0.54 (5) | 0.76 (2) | 0.79 (2) |
+| Rampart | 0.38 (6) | 0.25 (7) | 0.28 (7) | 0.62 (4) | 0.70 (3) | 0.68 (3) |
+| Tower | 0.57 (5) | 0.63 (4) | 0.65 (3) | 0.66 (2) | 0.56 (4) | 0.51 (4) |
+| Inferno | 0.20 (8) | 0.20 (8) | 0.18 (8) | 0.03 (9) | 0.43 (6) | 0.45 (5) |
+| Castle | 0.65 (3) | 0.68 (3) | 0.60 (4) | 0.64 (3) | 0.43 (5) | 0.41 (6) |
+| Necropolis | 0.19 (9) | 0.18 (9) | 0.14 (9) | 0.40 (7) | 0.39 (7) | 0.31 (7) |
+| Stronghold | 0.69 (2) | 0.82 (1) | 0.87 (1) | 0.44 (6) | 0.11 (9) | 0.20 (8) |
+| Fortress | 0.32 (7) | 0.44 (6) | 0.55 (5) | 0.20 (8) | 0.16 (8) | 0.13 (9) |
+
+Seitenlast im Spiegel: K L1 0.081, K L10 0.061, K L20 0.056, M L1 0.094, M L10 0.050, M L20 0.083
+
+**4 Wochen, gleiches Gold: Kämpfer und Magier** (Win-Rate, Rang in Klammern; sortiert nach M L20)
+
+| Fraktion | K L1 | K L10 | K L20 | M L1 | M L10 | M L20 |
+|---|---|---|---|---|---|---|
+| Conflux | 0.79 (2) | 0.72 (3) | 0.68 (3) | 0.69 (4) | 0.81 (1) | 0.80 (1) |
+| Dungeon | 0.51 (5) | 0.46 (5) | 0.44 (6) | 0.38 (6) | 0.62 (3) | 0.67 (2) |
+| Rampart | 0.56 (4) | 0.41 (6) | 0.38 (7) | 0.61 (5) | 0.74 (2) | 0.66 (3) |
+| Tower | 0.47 (6) | 0.55 (4) | 0.62 (4) | 0.80 (1) | 0.56 (4) | 0.51 (4) |
+| Stronghold | 0.89 (1) | 0.94 (1) | 0.95 (1) | 0.77 (2) | 0.54 (6) | 0.49 (5) |
+| Castle | 0.75 (3) | 0.77 (2) | 0.70 (2) | 0.71 (3) | 0.56 (5) | 0.47 (6) |
+| Inferno | 0.18 (7) | 0.15 (8) | 0.14 (8) | 0.12 (9) | 0.29 (7) | 0.43 (7) |
+| Necropolis | 0.17 (8) | 0.14 (9) | 0.11 (9) | 0.26 (7) | 0.27 (8) | 0.33 (8) |
+| Fortress | 0.17 (9) | 0.35 (7) | 0.48 (5) | 0.14 (8) | 0.09 (9) | 0.07 (9) |
+
+Seitenlast im Spiegel: K L1 0.069, K L10 0.069, K L20 0.067, M L1 0.131, M L10 0.053, M L20 0.053
+
+**1 Woche: Kriegsmaschinen und Gelände** (Win-Rate, Rang in Klammern; sortiert nach M L20 + KM + Heim)
+
+| Fraktion | K L20 + KM | K L20 + KM + Heim | M L20 + KM | M L20 + KM + Heim | M L10 + KM + Heim, Woche | ohne Held + Heim |
+|---|---|---|---|---|---|---|
+| Conflux | 0.72 (2) | 0.72 (2) | 0.87 (1) | 0.86 (1) | 0.90 (1) | 0.80 (1) |
+| Dungeon | 0.50 (6) | 0.46 (6) | 0.78 (2) | 0.77 (2) | 0.74 (2) | 0.53 (6) |
+| Rampart | 0.34 (7) | 0.34 (7) | 0.66 (3) | 0.70 (3) | 0.64 (3) | 0.58 (4) |
+| Inferno | 0.22 (8) | 0.27 (8) | 0.45 (5) | 0.48 (4) | 0.42 (6) | 0.15 (9) |
+| Tower | 0.61 (3) | 0.61 (3) | 0.49 (4) | 0.47 (5) | 0.58 (4) | 0.74 (2) |
+| Castle | 0.54 (5) | 0.53 (5) | 0.43 (6) | 0.42 (6) | 0.48 (5) | 0.61 (3) |
+| Necropolis | 0.12 (9) | 0.11 (9) | 0.32 (7) | 0.29 (7) | 0.38 (7) | 0.25 (7) |
+| Stronghold | 0.89 (1) | 0.85 (1) | 0.28 (8) | 0.27 (8) | 0.17 (8) | 0.57 (5) |
+| Fortress | 0.56 (4) | 0.60 (4) | 0.11 (9) | 0.13 (9) | 0.12 (9) | 0.23 (8) |
+
+Seitenlast im Spiegel: K L20 + KM 0.061, K L20 + KM + Heim 0.069, M L20 + KM 0.069, M L20 + KM + Heim 0.044, M L10 + KM + Heim, Woche 0.042, ohne Held + Heim 0.097
+
+**4 Wochen: Kriegsmaschinen und Gelände** (Win-Rate, Rang in Klammern; sortiert nach M L20 + KM + Heim)
+
+| Fraktion | K L20 + KM | K L20 + KM + Heim | M L20 + KM | M L20 + KM + Heim | M L10 + KM + Heim, Woche | ohne Held + Heim |
+|---|---|---|---|---|---|---|
+| Conflux | 0.70 (2) | 0.69 (2) | 0.79 (1) | 0.78 (1) | 0.84 (1) | 0.70 (2) |
+| Rampart | 0.39 (7) | 0.39 (7) | 0.68 (2) | 0.71 (2) | 0.64 (4) | 0.68 (3) |
+| Dungeon | 0.42 (6) | 0.40 (6) | 0.63 (3) | 0.64 (3) | 0.62 (5) | 0.41 (6) |
+| Stronghold | 0.95 (1) | 0.94 (1) | 0.54 (4) | 0.53 (4) | 0.26 (8) | 0.79 (1) |
+| Tower | 0.60 (4) | 0.57 (4) | 0.49 (5) | 0.49 (5) | 0.69 (3) | 0.68 (4) |
+| Castle | 0.69 (3) | 0.64 (3) | 0.49 (6) | 0.45 (6) | 0.71 (2) | 0.63 (5) |
+| Inferno | 0.17 (8) | 0.20 (8) | 0.45 (7) | 0.45 (7) | 0.34 (6) | 0.15 (9) |
+| Necropolis | 0.07 (9) | 0.13 (9) | 0.31 (8) | 0.29 (8) | 0.29 (7) | 0.24 (7) |
+| Fortress | 0.50 (5) | 0.52 (5) | 0.07 (9) | 0.11 (9) | 0.09 (9) | 0.19 (8) |
+
+Seitenlast im Spiegel: K L20 + KM 0.064, K L20 + KM + Heim 0.111, M L20 + KM 0.064, M L20 + KM + Heim 0.075, M L10 + KM + Heim, Woche 0.047, ohne Held + Heim 0.089
+
+**Was die Messung zeigt**:
+
+- **Conflux ist die stärkste Fraktion, über alle Einstellungen.** In 31
+  der 32 Läufe unter den ersten drei, 17-mal vorn, nie schlechter als
+  Platz 4; Mittel 0.79 (mit Kämpfern 0.74, mit Magiern 0.84). Keine
+  andere Fraktion hält sich so stabil oben.
+- **Den zweiten Platz entscheidet die Heldenklasse.** Mit Kämpfern liegt
+  Stronghold vorn und wird mit dem Level stärker (4 W: 0.89 → 0.95 von
+  L1 zu L20): Crag Hack ist Offense-Spezialist, sein Bonus wächst mit dem
+  Level. Mit Magiern fällt Stronghold ab (1 W L10 0.11, 4 W L20 0.49):
+  Dessa ist schwach, die Gilde endet bei Stufe 3. Umgekehrt steigen
+  Dungeon und Rampart mit Magiern in die Spitze (4 W L20 0.67 / 0.66,
+  mit Kämpfern 0.44 / 0.38). Castle ist mit Kämpfern Zweiter bis
+  Dritter, mit Magiern Mittelfeld.
+- **Zauber sind der größte Hebel**, größer als Level, Maschinen und
+  Gelände. Schon auf Level 1 hebt das Startbuch Tower (4 W: 0.47 →
+  0.80, vor allem Magic Arrow mit Library); ab Level 10 ordnet die
+  Magierwahl die Rangliste neu.
+- **Unten bleibt Necropolis in allen 32 Läufen** (Platz 7 bis 9,
+  höchstens 0.41). Inferno und Fortress sind fast immer unten, mit je
+  einer Ausnahme: Fortress mit Kämpfer ab Level 20 (Tazar,
+  Armorer-Spezialist, 0.48 bis 0.60), Inferno mit Magier ab Level 20
+  (0.43 bis 0.48).
+- **Kriegsmaschinen** verschieben meist um höchstens 0.06. Am meisten
+  gewinnt Stronghold, mit beiden Heldenklassen (1 W L10 Kämpfer 0.82 →
+  0.90, Magier 0.11 → 0.21; vermutlich, weil der Schaden der Ballista
+  mit dem Angriff des Helden wächst). Necropolis verliert mit Kämpfer
+  0.02 bis 0.06, mit Magier nicht (Ursache nicht untersucht).
+- **Heimatgelände** verschiebt um höchstens 0.06, ohne Helden etwas mehr:
+  Tower verliert gegenüber dem Feld ohne Gelände 0.08 bis 0.09, Castle
+  0.07.
+- **Mit dem Gold der Wochenproduktion** (M L10 + KM + Heim, Woche) bleibt
+  Conflux vorn (0.90 / 0.84); bei 4 Wochen rücken die teuren Wochen
+  Castle und Tower auf Platz 2 und 3, Stronghold fällt mit der billigsten
+  Woche und dem schwachen Magier auf 0.26.
+
+**Grenzen**: je Fraktion ein fester Held je Klasse; mit einem anderen
+Magier oder Kämpfer kann sich die Mitte deutlich verschieben (Dessa,
+Crag Hack). Keine Artefakte, keine Greedy-Spalte, kein Necromancy und
+keine Kosten der Gebäude. Welche Wochenzahl zu welchem Level passt, legt
+die Messung nicht fest; 1 und 4 Wochen zeigen dieselbe Richtung.
