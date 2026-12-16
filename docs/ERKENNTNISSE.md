@@ -326,3 +326,99 @@ Magier oder Kämpfer kann sich die Mitte deutlich verschieben (Dessa,
 Crag Hack). Keine Artefakte, keine Greedy-Spalte, kein Necromancy und
 keine Kosten der Gebäude. Welche Wochenzahl zu welchem Level passt, legt
 die Messung nicht fest; 1 und 4 Wochen zeigen dieselbe Richtung.
+
+## Faction-Matrix: kampf-optimierter Aufstieg, mit und ohne gleiches Gold
+
+Stand: 2026-12-16, nach dem kampf-optimierten Aufstieg (`skillChoice`
+COMBAT, siehe [MECHANIK.md](MECHANIK.md)). 40 Läufe: Kämpfer und Magier,
+Level 1, 10 und 20, 1 und 4 Wochen, jeweils mit dem Gold der
+Wochenproduktion und mit gleichem Gold, über Level 1 je einmal mit
+Aufstieg wie im Spiel (GAME) und kampf-optimiert (COMBAT). Ohne
+Kriegsmaschinen und ohne Gelände; Strategic, 40 Seeds. Die Läufe mit
+GAME und gleichem Gold sind bitgleich zu denen des Abschnitts davor. Die
+Tabellen zeigen COMBAT (auf Level 1 gibt es keinen Aufstieg).
+
+**1 Woche, Gold der Wochenproduktion, Aufstieg kampf-optimiert** (Win-Rate, Rang in Klammern; sortiert nach M L20)
+
+| Fraktion | K L1 | K L10 | K L20 | M L1 | M L10 | M L20 |
+|---|---|---|---|---|---|---|
+| Conflux | 0.95 (1) | 0.88 (1) | 0.79 (2) | 0.99 (1) | 0.93 (1) | 0.89 (1) |
+| Dungeon | 0.54 (4) | 0.49 (5) | 0.42 (6) | 0.58 (4) | 0.76 (2) | 0.76 (2) |
+| Rampart | 0.30 (6) | 0.30 (7) | 0.32 (7) | 0.40 (6) | 0.61 (4) | 0.65 (3) |
+| Tower | 0.85 (2) | 0.78 (2) | 0.82 (1) | 0.83 (2) | 0.64 (3) | 0.56 (4) |
+| Castle | 0.71 (3) | 0.76 (3) | 0.73 (3) | 0.77 (3) | 0.48 (5) | 0.45 (5) |
+| Inferno | 0.15 (9) | 0.14 (9) | 0.12 (9) | 0.04 (9) | 0.37 (7) | 0.45 (6) |
+| Necropolis | 0.22 (8) | 0.18 (8) | 0.14 (8) | 0.41 (5) | 0.40 (6) | 0.30 (7) |
+| Stronghold | 0.50 (5) | 0.62 (4) | 0.72 (4) | 0.29 (7) | 0.08 (9) | 0.17 (8) |
+| Fortress | 0.26 (7) | 0.34 (6) | 0.44 (5) | 0.17 (8) | 0.15 (8) | 0.09 (9) |
+
+Seitenlast im Spiegel: K L1 0.075, K L10 0.072, K L20 0.075, M L1 0.086, M L10 0.064, M L20 0.067
+
+**4 Wochen, Gold der Wochenproduktion, Aufstieg kampf-optimiert** (Win-Rate, Rang in Klammern; sortiert nach M L20)
+
+| Fraktion | K L1 | K L10 | K L20 | M L1 | M L10 | M L20 |
+|---|---|---|---|---|---|---|
+| Conflux | 0.79 (3) | 0.75 (2) | 0.67 (4) | 0.73 (3) | 0.82 (1) | 0.82 (1) |
+| Dungeon | 0.54 (4) | 0.49 (5) | 0.42 (5) | 0.46 (5) | 0.63 (4) | 0.66 (2) |
+| Tower | 0.82 (2) | 0.75 (3) | 0.81 (2) | 0.96 (1) | 0.77 (2) | 0.65 (3) |
+| Castle | 0.90 (1) | 0.87 (1) | 0.84 (1) | 0.85 (2) | 0.72 (3) | 0.60 (4) |
+| Rampart | 0.44 (6) | 0.39 (6) | 0.38 (7) | 0.48 (4) | 0.59 (5) | 0.57 (5) |
+| Inferno | 0.18 (8) | 0.11 (9) | 0.10 (9) | 0.12 (9) | 0.27 (7) | 0.44 (6) |
+| Necropolis | 0.23 (7) | 0.19 (8) | 0.13 (8) | 0.34 (7) | 0.35 (6) | 0.36 (7) |
+| Stronghold | 0.47 (5) | 0.68 (4) | 0.75 (3) | 0.40 (6) | 0.21 (8) | 0.23 (8) |
+| Fortress | 0.09 (9) | 0.26 (7) | 0.40 (6) | 0.16 (8) | 0.11 (9) | 0.07 (9) |
+
+Seitenlast im Spiegel: K L1 0.153, K L10 0.056, K L20 0.092, M L1 0.158, M L10 0.056, M L20 0.058
+
+**1 Woche, gleiches Gold, Aufstieg kampf-optimiert** (Win-Rate, Rang in Klammern; sortiert nach M L20)
+
+| Fraktion | K L1 | K L10 | K L20 | M L1 | M L10 | M L20 |
+|---|---|---|---|---|---|---|
+| Conflux | 0.89 (1) | 0.81 (1) | 0.72 (2) | 0.96 (1) | 0.89 (1) | 0.87 (1) |
+| Dungeon | 0.58 (4) | 0.52 (5) | 0.42 (7) | 0.54 (5) | 0.76 (2) | 0.78 (2) |
+| Rampart | 0.38 (6) | 0.40 (7) | 0.43 (6) | 0.62 (4) | 0.68 (3) | 0.70 (3) |
+| Tower | 0.57 (5) | 0.56 (4) | 0.61 (3) | 0.66 (2) | 0.59 (4) | 0.49 (4) |
+| Inferno | 0.20 (8) | 0.22 (8) | 0.18 (8) | 0.03 (9) | 0.41 (6) | 0.46 (5) |
+| Castle | 0.65 (3) | 0.64 (3) | 0.60 (4) | 0.64 (3) | 0.43 (5) | 0.40 (6) |
+| Necropolis | 0.19 (9) | 0.12 (9) | 0.09 (9) | 0.40 (7) | 0.40 (7) | 0.32 (7) |
+| Stronghold | 0.69 (2) | 0.80 (2) | 0.88 (1) | 0.44 (6) | 0.11 (9) | 0.21 (8) |
+| Fortress | 0.32 (7) | 0.42 (6) | 0.55 (5) | 0.20 (8) | 0.15 (8) | 0.10 (9) |
+
+Seitenlast im Spiegel: K L1 0.081, K L10 0.044, K L20 0.075, M L1 0.094, M L10 0.067, M L20 0.072
+
+**4 Wochen, gleiches Gold, Aufstieg kampf-optimiert** (Win-Rate, Rang in Klammern; sortiert nach M L20)
+
+| Fraktion | K L1 | K L10 | K L20 | M L1 | M L10 | M L20 |
+|---|---|---|---|---|---|---|
+| Conflux | 0.79 (2) | 0.72 (2) | 0.63 (3) | 0.69 (4) | 0.79 (1) | 0.80 (1) |
+| Rampart | 0.56 (4) | 0.52 (4) | 0.52 (5) | 0.61 (5) | 0.70 (2) | 0.67 (2) |
+| Dungeon | 0.51 (5) | 0.49 (6) | 0.39 (7) | 0.38 (6) | 0.64 (3) | 0.65 (3) |
+| Tower | 0.47 (6) | 0.49 (5) | 0.61 (4) | 0.80 (1) | 0.53 (6) | 0.49 (4) |
+| Castle | 0.75 (3) | 0.70 (3) | 0.66 (2) | 0.71 (3) | 0.54 (5) | 0.47 (5) |
+| Stronghold | 0.89 (1) | 0.92 (1) | 0.95 (1) | 0.77 (2) | 0.60 (4) | 0.45 (6) |
+| Inferno | 0.18 (7) | 0.15 (8) | 0.14 (8) | 0.12 (9) | 0.28 (7) | 0.42 (7) |
+| Necropolis | 0.17 (8) | 0.12 (9) | 0.10 (9) | 0.26 (7) | 0.26 (8) | 0.35 (8) |
+| Fortress | 0.17 (9) | 0.38 (7) | 0.49 (6) | 0.14 (8) | 0.13 (9) | 0.09 (9) |
+
+Seitenlast im Spiegel: K L1 0.069, K L10 0.061, K L20 0.056, M L1 0.131, M L10 0.056, M L20 0.042
+
+**Was die Messung zeigt**:
+
+- **Conflux bleibt vorn, auch ohne gleiches Gold.** Mit dem Gold der
+  Wochenproduktion im Mittel 0.83, in 12 von 20 Läufen Erster, nie
+  schlechter als Platz 4; mit gleichem Gold 0.79, 11-mal Erster, ebenfalls
+  nie schlechter als Platz 4.
+- **Ohne gleiches Gold sind Tower und Castle Zweiter und Dritter**
+  (Mittel 0.76 / 0.71, je viermal Erster): sie haben die teuersten
+  Wochen. Mit Kämpfern auf 4 Wochen liegt Castle sogar vorn (0.84 bis
+  0.90), mit dem Magier auf Level 1 Tower (4 W 0.96). Stronghold und
+  Rampart mit den billigsten Wochen fallen ins Mittelfeld (0.43 / 0.45),
+  Stronghold mit Magier bis auf 0.08.
+- **Kampf-optimiert verschiebt die Rangliste wenig**, weil alle Helden
+  davon profitieren: Kämpfer meist um höchstens 0.07, Magier um höchstens
+  0.06. Klar gewinnt nur Rampart mit Kämpfer (+0.08 bis +0.15 in allen
+  acht Läufen): Jenova verschwendet im Spiel besonders viele Aufstiege.
+  Necropolis mit Kämpfer verliert 0.01 bis 0.06, weil Leadership für
+  Untote nichts wert ist und die anderen mehr gewinnen.
+- **Unten bleiben Necropolis, Inferno und Fortress** in beiden
+  Goldvarianten (Mittel 0.22 bis 0.27).
