@@ -464,8 +464,14 @@ Schnellstart stehen in der [README](../README.md).
   Army-vs-Army-Modus, auf Wunsch mehrere Wochen) gegen die jeder anderen,
   in beiden Rollen und im Spiegel, je Solver (Greedy, Strategic oder
   beide). Jeder Kampf läuft wie im Army-Battle-Endpunkt: Gelände und
-  magisches Gelände wählbar, Hindernisse aus dem Seed, Standardheld der
-  Fraktion oder ohne Helden. Beide Solver kämpfen mit denselben Seeds.
+  magisches Gelände wählbar oder das Heimatgelände des Verteidigers
+  (`homeTerrain`), Hindernisse aus dem Seed. Anführer (`leader`): ohne
+  Helden, Standardheld der Fraktion (Kämpfer ohne Zauberbuch) oder ihr
+  Magier (`HeroCatalog.mageFor`, mit Zauberbuch). Über Level 1
+  (`heroLevel`) steigt der Held je Kampf zufällig auf wie im Spiel
+  (zufälliger Aufstieg, siehe oben), mit `warMachines` bringt jeder
+  Held Ballista, Munitionswagen und Sanitätszelt mit. Beide Solver
+  kämpfen mit denselben Seeds.
   **Gleiches Gold** (`equalGold`): Die Wochenproduktionen kosten je Stadt
   verschieden viel (Tower 14 680, Stronghold 12 065 Gold). Mit der
   Option wird jede Armee in ihrer Zusammensetzung auf den Goldwert der
@@ -531,8 +537,8 @@ Schnellstart stehen in der [README](../README.md).
   ModeSwitcher: Single-Battle (Truppenkonfig + Hex-Replay mit
   Step/Pause/Speed-Slider + Rückspiel mit getauschten Seiten),
   Matrix-Auswertung (Faction-/Unit-Excludes, sortierbare Ergebnis-
-  Tabelle), Faction-Matrix (Städte, Solver, Seeds, Wochen, Helden,
-  gleiches Gold, Gelände; Rangliste und farbige Matrix je Solver), Army-vs-Army (Faction-Preset-Picker + 7-Slot-Editor pro
+  Tabelle), Faction-Matrix (Städte, Solver, Seeds, Wochen, Anführer,
+  Heldenlevel, Kriegsmaschinen, gleiches Gold, Gelände; Rangliste und farbige Matrix je Solver), Army-vs-Army (Faction-Preset-Picker + 7-Slot-Editor pro
   Seite, Replay rendert bis zu 14 Tokens, Combat-Log mit Stack-
   Namen-Auflösung). Deutsch und Englisch umschaltbar.
 - **Deterministisch über Seed**: gleicher Seed → identische

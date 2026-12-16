@@ -1,5 +1,6 @@
 package de.zettsystems.h3comsim.matrix.values;
 
+import de.zettsystems.h3comsim.armybattle.values.ArmySpec;
 import de.zettsystems.h3comsim.battle.domain.Faction;
 import de.zettsystems.h3comsim.battle.domain.MagicTerrain;
 import de.zettsystems.h3comsim.battle.domain.SolverKind;
@@ -37,9 +38,19 @@ public record FactionMatrixRequestDto(
                 example = "1", minimum = "1", maximum = "20", defaultValue = "1", nullable = true)
         @Nullable @Min(1) @Max(20) Integer weeks,
 
-        @Schema(description = "Mit Helden (Standardheld der Fraktion, wie im Army-Battle) oder ohne. Default: mit.",
-                example = "true", defaultValue = "true", nullable = true)
-        @Nullable Boolean heroes,
+        @Schema(description = "Wer jede Armee führt. Default: STANDARD, der Standardheld der Fraktion wie im Army-Battle.",
+                example = "MAGE", defaultValue = "STANDARD", nullable = true)
+        @Nullable FactionLeader leader,
+
+        @Schema(description = "Level der Helden. Über 1 steigen sie zufällig nach den Regeln des Spiels auf "
+                + "(Primärwerte, Fertigkeiten, Zauber aus der Magiergilde), gewürfelt je Kampf aus dessen Seed. "
+                + "Nur mit Helden.", example = "10", minimum = "1", maximum = "99", defaultValue = "1",
+                nullable = true)
+        @Nullable @Min(1) @Max(ArmySpec.MAX_HERO_LEVEL) Integer heroLevel,
+
+        @Schema(description = "Jeder Held bringt Ballista, Munitionswagen und Sanitätszelt mit. Nur mit Helden. "
+                + "Default: aus.", example = "true", defaultValue = "false", nullable = true)
+        @Nullable Boolean warMachines,
 
         @Schema(description = "Jede Armee auf den Goldwert der teuersten gewählten Wochenproduktion aufstocken, "
                 + "Zusammensetzung beibehalten. Default: aus, jede Armee ist ihre Wochenproduktion.",
@@ -52,7 +63,11 @@ public record FactionMatrixRequestDto(
 
         @Schema(description = "Magisches Gelände wie im Army-Battle, sonst null. Nicht auf Wasser.",
                 example = "MAGIC_PLAINS", nullable = true)
-        @Nullable MagicTerrain magicTerrain
+        @Nullable MagicTerrain magicTerrain,
+
+        @Schema(description = "Jeder Kampf auf dem Heimatgelände des Verteidigers; schließt terrain und "
+                + "magicTerrain aus. Default: aus.", example = "true", defaultValue = "false", nullable = true)
+        @Nullable Boolean homeTerrain
 ) {
     public FactionMatrixRequest toApplication() {
         return new FactionMatrixRequest(
@@ -60,10 +75,13 @@ public record FactionMatrixRequestDto(
                 solvers != null ? solvers : EnumSet.allOf(SolverKind.class),
                 seedsPerPair != null ? seedsPerPair : 10,
                 weeks != null ? weeks : 1,
-                heroes == null || heroes,
-                equalGold != null && equalGold,
+                leader != null ? leader : FactionLeader.STANDARD,
+                heroLevel != null ? heroLevel : 1,
+                Boolean.TRUE.equals(warMachines),
+                Boolean.TRUE.equals(equalGold),
                 terrain,
-                magicTerrain);
+                magicTerrain,
+                Boolean.TRUE.equals(homeTerrain));
     }
 
     private static Set<Faction> towns() {

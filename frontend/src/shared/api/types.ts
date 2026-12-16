@@ -816,16 +816,25 @@ export interface MatrixProgress {
 // Faction-Matrix — Spiegel von matrix.values.FactionMatrix*
 export type SolverKind = 'GREEDY' | 'STRATEGIC';
 
+/** Wer die Armeen führt: niemand, der Standardheld (Kämpfer) oder der Magier der Fraktion. */
+export type FactionLeader = 'NONE' | 'STANDARD' | 'MAGE';
+
 export interface FactionMatrixRequestDto {
   factions?: Faction[] | null;
   solvers?: SolverKind[] | null;
   seedsPerPair?: number | null;
   weeks?: number | null;
-  heroes?: boolean | null;
+  leader?: FactionLeader | null;
+  /** Über 1 steigen die Helden zufällig auf, gewürfelt aus dem Seed jedes Kampfes. */
+  heroLevel?: number | null;
+  /** Ballista, Munitionswagen und Sanitätszelt für jeden Helden. */
+  warMachines?: boolean | null;
   /** Jede Armee auf den Goldwert der teuersten Wochenproduktion aufstocken. */
   equalGold?: boolean | null;
   terrain?: Terrain | null;
   magicTerrain?: MagicTerrain | null;
+  /** Jeder Kampf auf dem Heimatgelände des Verteidigers; schließt terrain aus. */
+  homeTerrain?: boolean | null;
 }
 
 /** Zelle aus Sicht von faction; im Spiegel zählen die Siege des Angreifers. */
@@ -863,16 +872,20 @@ export interface FactionArmy {
   faction: Faction;
   gold: number;
   stacks: StackSpec[];
+  hero: string | null;
 }
 
 export interface FactionMatrixReport {
   factions: Faction[];
   seedsPerPair: number;
   weeks: number;
-  heroes: boolean;
+  leader: FactionLeader;
+  heroLevel: number;
+  warMachines: boolean;
   equalGold: boolean;
   terrain: Terrain | null;
   magicTerrain: MagicTerrain | null;
+  homeTerrain: boolean;
   armies: FactionArmy[];
   matrices: SolverMatrix[];
   elapsedMs: number;

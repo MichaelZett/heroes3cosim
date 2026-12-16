@@ -76,7 +76,9 @@ describe('FactionMatrixPage', () => {
     renderPage();
     await user.selectOptions(screen.getByLabelText('Gelände'), 'WATER');
     expect(screen.getByLabelText('Magisches Gelände')).toBeDisabled();
-    await user.click(screen.getByLabelText('Mit Standardhelden'));
+    await user.selectOptions(screen.getByLabelText('Anführer'), 'NONE');
+    expect(screen.getByLabelText('Heldenlevel')).toBeDisabled();
+    expect(screen.getByLabelText('Kriegsmaschinen')).toBeDisabled();
     await user.click(screen.getByLabelText('Gleiches Gold'));
 
     await user.click(screen.getByRole('button', { name: /Auswertung starten/ }));
@@ -85,11 +87,21 @@ describe('FactionMatrixPage', () => {
     expect(sent).toMatchObject({
       terrain: 'WATER',
       magicTerrain: null,
-      heroes: false,
+      leader: 'NONE',
+      heroLevel: 1,
+      warMachines: false,
+      homeTerrain: false,
       equalGold: true,
       weeks: 1,
     });
-    expect(screen.getByText('Gold je Armee: Castle 14430 · Tower 14680')).toBeInTheDocument();
+    expect(
+      screen.getByText('Gold je Armee: Castle 14430 (Caitlin) · Tower 14680 (Aine)'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Magier der Fraktion, Level 10, mit Kriegsmaschinen, Gold der Wochenproduktion, Heimatgelände des Verteidigers/,
+      ),
+    ).toBeInTheDocument();
     expect(
       within(matrix)
         .getAllByRole('cell')
@@ -97,6 +109,39 @@ describe('FactionMatrixPage', () => {
     ).toEqual(['50%', '75%', '25%', '100%']);
     expect(screen.getByText(/Seitenlast im Spiegel Ø\|Δ0,5\| = 0\.250/)).toBeInTheDocument();
     expect(useFactionMatrixStore.getState().report?.matrices).toHaveLength(1);
+  });
+
+  it('sends mages with level, war machines and the home terrain of the defender', async () => {
+    let sent: FactionMatrixRequestDto | null = null;
+    server.use(
+      http.post('*/api/experiments/faction-matrix', async ({ request }) => {
+        sent = (await request.json()) as FactionMatrixRequestDto;
+        return HttpResponse.json({ message: 'stop' }, { status: 500 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await user.selectOptions(screen.getByLabelText('Magisches Gelände'), 'MAGIC_PLAINS');
+    await user.selectOptions(screen.getByLabelText('Gelände'), 'HOME');
+    expect(screen.getByLabelText('Magisches Gelände')).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText('Anführer'), 'MAGE');
+    const level = screen.getByLabelText('Heldenlevel');
+    await user.tripleClick(level);
+    await user.keyboard('15');
+    await user.click(screen.getByLabelText('Kriegsmaschinen'));
+
+    await user.click(screen.getByRole('button', { name: /Auswertung starten/ }));
+
+    await waitFor(() =>
+      expect(sent).toMatchObject({
+        leader: 'MAGE',
+        heroLevel: 15,
+        warMachines: true,
+        terrain: null,
+        magicTerrain: null,
+        homeTerrain: true,
+      }),
+    );
   });
 
   it('shows an error when the endpoint fails', async () => {

@@ -19,8 +19,14 @@ public record FactionMatrixReport(
         @Schema(description = "Wochen Produktion je Armee", example = "1")
         int weeks,
 
-        @Schema(description = "Mit Standardhelden oder ohne Helden")
-        boolean heroes,
+        @Schema(description = "Wer jede Armee führt")
+        FactionLeader leader,
+
+        @Schema(description = "Level der Helden; über 1 zufällig aufgestiegen", example = "1")
+        int heroLevel,
+
+        @Schema(description = "Helden mit Ballista, Munitionswagen und Sanitätszelt")
+        boolean warMachines,
 
         @Schema(description = "Armeen auf den Goldwert der teuersten Wochenproduktion aufgestockt")
         boolean equalGold,
@@ -30,6 +36,9 @@ public record FactionMatrixReport(
 
         @Schema(description = "Magisches Gelände oder null", nullable = true)
         @Nullable MagicTerrain magicTerrain,
+
+        @Schema(description = "Jeder Kampf auf dem Heimatgelände des Verteidigers")
+        boolean homeTerrain,
 
         @Schema(description = "Armeen der Fraktionen in Matrix-Reihenfolge, mit Goldwert")
         List<FactionArmy> armies,

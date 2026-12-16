@@ -2,13 +2,23 @@ import type { SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRunFactionMatrix } from '../../shared/api/hooks';
 import { MAGIC_TERRAINS, TERRAINS, TOWNS } from '../../shared/api/catalog';
-import type { Faction, MagicTerrain, SolverKind, Terrain } from '../../shared/api/types';
+import type {
+  Faction,
+  FactionLeader,
+  FactionMatrixReport,
+  MagicTerrain,
+  SolverKind,
+  Terrain,
+} from '../../shared/api/types';
 import LanguageSwitcher from '../../shared/ui/LanguageSwitcher';
 import ModeSwitcher from '../../shared/ui/ModeSwitcher';
 import SolverMatrixView from './SolverMatrixView';
 import { useFactionMatrixStore } from './factionMatrixStore';
 
 const SOLVERS: SolverKind[] = ['GREEDY', 'STRATEGIC'];
+const LEADERS: FactionLeader[] = ['NONE', 'STANDARD', 'MAGE'];
+/** Eintrag der Gelände-Auswahl für das Heimatgelände des Verteidigers. */
+const HOME = 'HOME';
 const FIELD_CLASS =
   'mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none disabled:text-slate-500';
 const CHOICE_CLASS =
@@ -16,6 +26,27 @@ const CHOICE_CLASS =
 
 function toggled<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+}
+
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+/** Anführer, Level und Kriegsmaschinen eines Laufs in einer Zeile. */
+function leaderText(report: FactionMatrixReport, t: Translate): string {
+  if (report.leader === 'NONE') {
+    return t('factionMatrix.leader.NONE');
+  }
+  const leader = t('factionMatrix.leaderSummary', {
+    leader: t(`factionMatrix.leader.${report.leader}`),
+    level: report.heroLevel,
+  });
+  return report.warMachines ? `${leader}, ${t('factionMatrix.withMachines')}` : leader;
+}
+
+function terrainText(report: FactionMatrixReport, t: Translate): string {
+  if (report.homeTerrain) {
+    return t('factionMatrix.homeTerrain');
+  }
+  return report.terrain ? t(`terrain.${report.terrain}`) : t('factionMatrix.noTerrain');
 }
 
 /**
@@ -34,6 +65,8 @@ export default function FactionMatrixPage() {
   const solvers = SOLVERS.filter((s) => form.solvers.includes(s));
   const sims = factions.length * factions.length * form.seedsPerPair * solvers.length;
   const valid = factions.length >= 2 && solvers.length > 0;
+  const withHero = form.leader !== 'NONE';
+  const noMagic = form.homeTerrain || form.terrain === 'WATER';
 
   function handleSubmit(e: SyntheticEvent) {
     e.preventDefault();
@@ -42,10 +75,13 @@ export default function FactionMatrixPage() {
       solvers,
       seedsPerPair: form.seedsPerPair,
       weeks: form.weeks,
-      heroes: form.heroes,
+      leader: form.leader,
+      heroLevel: withHero ? form.heroLevel : 1,
+      warMachines: withHero && form.warMachines,
       equalGold: form.equalGold,
-      terrain: form.terrain,
-      magicTerrain: form.terrain === 'WATER' ? null : form.magicTerrain,
+      terrain: form.homeTerrain ? null : form.terrain,
+      magicTerrain: noMagic ? null : form.magicTerrain,
+      homeTerrain: form.homeTerrain,
     });
   }
 
@@ -99,12 +135,17 @@ export default function FactionMatrixPage() {
             <select
               aria-label={t('army.terrainTitle')}
               className={FIELD_CLASS}
-              value={form.terrain ?? ''}
-              onChange={(e) =>
-                setForm({ terrain: e.target.value === '' ? null : (e.target.value as Terrain) })
-              }
+              value={form.homeTerrain ? HOME : (form.terrain ?? '')}
+              onChange={(e) => {
+                const value = e.target.value;
+                setForm({
+                  homeTerrain: value === HOME,
+                  terrain: value === '' || value === HOME ? null : (value as Terrain),
+                });
+              }}
             >
               <option value="">{t('army.terrainNone')}</option>
+              <option value={HOME}>{t('factionMatrix.homeTerrain')}</option>
               {TERRAINS.map((terrain) => (
                 <option key={terrain} value={terrain}>
                   {t(`terrain.${terrain}`)}
@@ -114,8 +155,8 @@ export default function FactionMatrixPage() {
             <select
               aria-label={t('army.magicTerrain')}
               className={FIELD_CLASS}
-              value={form.terrain === 'WATER' ? '' : (form.magicTerrain ?? '')}
-              disabled={form.terrain === 'WATER'}
+              value={noMagic ? '' : (form.magicTerrain ?? '')}
+              disabled={noMagic}
               onChange={(e) =>
                 setForm({
                   magicTerrain: e.target.value === '' ? null : (e.target.value as MagicTerrain),
@@ -129,6 +170,38 @@ export default function FactionMatrixPage() {
                 </option>
               ))}
             </select>
+            <label className="block">
+              <span className="text-sm text-slate-400">{t('factionMatrix.leaderLabel')}</span>
+              <select
+                className={FIELD_CLASS}
+                value={form.leader}
+                onChange={(e) => setForm({ leader: e.target.value as FactionLeader })}
+              >
+                {LEADERS.map((leader) => (
+                  <option key={leader} value={leader}>
+                    {t(`factionMatrix.leader.${leader}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm text-slate-400">{t('factionMatrix.heroLevelLabel')}</span>
+              <input
+                aria-label={t('factionMatrix.heroLevelLabel')}
+                type="number"
+                min={1}
+                max={99}
+                value={withHero ? form.heroLevel : 1}
+                disabled={!withHero}
+                onChange={(e) =>
+                  setForm({
+                    heroLevel: Math.min(99, Math.max(1, Math.round(Number(e.target.value) || 1))),
+                  })
+                }
+                className={FIELD_CLASS}
+              />
+              <span className="text-xs text-slate-500">{t('factionMatrix.heroLevelHint')}</span>
+            </label>
           </div>
           <div className="flex flex-wrap gap-2">
             {SOLVERS.map((solver) => (
@@ -145,11 +218,12 @@ export default function FactionMatrixPage() {
             <label className={CHOICE_CLASS}>
               <input
                 type="checkbox"
-                checked={form.heroes}
-                onChange={() => setForm({ heroes: !form.heroes })}
+                checked={withHero && form.warMachines}
+                disabled={!withHero}
+                onChange={() => setForm({ warMachines: !form.warMachines })}
                 className="accent-amber-500"
               />
-              {t('factionMatrix.heroes')}
+              {t('factionMatrix.warMachines')}
             </label>
             <label className={CHOICE_CLASS}>
               <input
@@ -232,13 +306,11 @@ export default function FactionMatrixPage() {
               factions: report.factions.length,
               seeds: report.seedsPerPair,
               weeks: report.weeks,
-              heroes: report.heroes ? t('factionMatrix.withHeroes') : t('factionMatrix.noHeroes'),
+              leader: leaderText(report, t),
               gold: report.equalGold
                 ? t('factionMatrix.withEqualGold')
                 : t('factionMatrix.weeklyGold'),
-              terrain: report.terrain
-                ? t(`terrain.${report.terrain}`)
-                : t('factionMatrix.noTerrain'),
+              terrain: terrainText(report, t),
               elapsed: (report.elapsedMs / 1000).toFixed(1),
             })}
             {report.magicTerrain && <> · {t(`magicTerrain.${report.magicTerrain}`)}</>}
@@ -246,7 +318,12 @@ export default function FactionMatrixPage() {
           <p className="text-sm text-slate-400">
             {t('factionMatrix.armyGold', {
               armies: report.armies
-                .map((army) => [t(`faction.${army.faction}`), army.gold].join(' '))
+                .map((army) => {
+                  const text = [t(`faction.${army.faction}`), army.gold].join(' ');
+                  return army.hero
+                    ? t('factionMatrix.armyHero', { army: text, hero: army.hero })
+                    : text;
+                })
                 .join(' · '),
             })}
           </p>

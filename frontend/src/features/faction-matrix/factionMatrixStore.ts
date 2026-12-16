@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
   Faction,
+  FactionLeader,
   FactionMatrixReport,
   MagicTerrain,
   SolverKind,
@@ -15,10 +16,13 @@ export interface FactionMatrixForm {
   solvers: SolverKind[];
   seedsPerPair: number;
   weeks: number;
-  heroes: boolean;
+  leader: FactionLeader;
+  heroLevel: number;
+  warMachines: boolean;
   equalGold: boolean;
   terrain: Terrain | null;
   magicTerrain: MagicTerrain | null;
+  homeTerrain: boolean;
 }
 
 export interface FactionMatrixStore {
@@ -34,10 +38,13 @@ const DEFAULT_FORM: FactionMatrixForm = {
   solvers: ['GREEDY', 'STRATEGIC'],
   seedsPerPair: 10,
   weeks: 1,
-  heroes: true,
+  leader: 'STANDARD',
+  heroLevel: 1,
+  warMachines: false,
   equalGold: false,
   terrain: null,
   magicTerrain: null,
+  homeTerrain: false,
 };
 
 export const useFactionMatrixStore = create<FactionMatrixStore>()(
