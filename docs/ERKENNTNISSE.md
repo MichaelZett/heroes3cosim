@@ -1,5 +1,15 @@
 # Erkenntnisse aus den Matrix-Läufen
 
+Die Kurzfassung steht in der [README](../README.md#ergebnisse-in-kürze);
+hier die Läufe im Einzelnen:
+
+- [Einheiten-Matrix](#einheiten-matrix): Stacks ohne Helden, je Stück
+  und je Gold.
+- [Faction-Matrix: Helden und gleiches Gold](#faction-matrix-helden-und-gleiches-gold):
+  Wochenproduktion mit und ohne Standardhelden, 1 und 4 Wochen.
+- [Faction-Matrix: Magier, Heldenlevel, Kriegsmaschinen, Gelände](#faction-matrix-magier-heldenlevel-kriegsmaschinen-gelände).
+- [Faction-Matrix: kampf-optimierter Aufstieg, mit und ohne gleiches Gold](#faction-matrix-kampf-optimierter-aufstieg-mit-und-ohne-gleiches-gold).
+
 ## Einheiten-Matrix
 
 Stand: 2026-12-15. Die Einheiten-Matrix vergleicht einzelne Stacks ohne

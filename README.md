@@ -25,7 +25,8 @@ Schnitt?
 - **Vier Modi**: Einzelkampf (ein Stack gegen einen), Armee gegen Armee
   (bis zu 7 Stacks je Seite), Einheiten-Matrix (jeder gegen jeden) und
   Fraktions-Matrix (Wochenproduktion gegen Wochenproduktion, auf Wunsch
-  mit gleichem Gold und mit oder ohne Helden).
+  mit gleichem Gold, ohne Helden, mit Kämpfer oder Magier auf beliebigem
+  Level, Kriegsmaschinen und Gelände).
 - **Zwei Solver**: `GreedyAutoSolver` und `StrategicAutoSolver` mit
   Fokusfeuer je Runde.
 - **Replay-Oberfläche** mit Hex-Feld, Schritt-für-Schritt-Wiedergabe und
@@ -35,6 +36,37 @@ Schnitt?
 Alle Regeln im Detail mit Quellen und Messungen:
 [docs/MECHANIK.md](docs/MECHANIK.md). Ergebnisse der
 Einheiten- und Faction-Matrix: [docs/ERKENNTNISSE.md](docs/ERKENNTNISSE.md).
+
+## Ergebnisse in Kürze
+
+Stand 2026-12-16, aus rund 80 Läufen der Faction-Matrix (je Lauf jede
+Fraktion 640 Kämpfe gegen die acht anderen) und der Einheiten-Matrix.
+Zahlen, Tabellen und Grenzen in [docs/ERKENNTNISSE.md](docs/ERKENNTNISSE.md).
+
+- **Conflux ist die stärkste Fraktion.** In praktisch jeder Einstellung
+  unter den ersten drei, nie schlechter als Platz 4, im Mittel rund 0.8
+  Win-Rate, mit dem Gold der Wochenproduktion wie mit gleichem Gold, mit
+  Kämpfer wie mit Magier.
+- **Dahinter entscheidet die Einstellung.** Mit der Wochenproduktion, wie
+  sie ist, folgen Tower und Castle (die teuersten Wochen). Mit gleichem
+  Gold und Kämpfern als Helden folgt Stronghold, mit Magiern Dungeon und
+  Rampart.
+- **Unten liegen Necropolis, Inferno und Fortress**, in fast allen
+  Einstellungen auf den Plätzen 7 bis 9; Necropolis fehlt ohne Necromancy
+  sein Hebel aus dem Spiel.
+- **Zauber sind der größte Hebel**, größer als Heldenlevel,
+  Kriegsmaschinen oder Gelände: Ein Magier statt eines Kämpfers ordnet
+  die Rangliste ab Level 10 neu.
+- **Je Gold** gewinnen im Eins-gegen-eins ohne Helden die Einheiten von
+  Rampart und Tower; in der Armee reicht das für Rampart nur fürs obere
+  Mittelfeld.
+- **Beim Aufstieg nach den Regeln des Spiels** (immer das linke Angebot)
+  verschenken Kämpfer 71 % ihrer neuen Fertigkeiten an Wirkungsloses wie
+  Estates oder Wisdom ohne Zauberbuch. Kampf-optimiert gewählt schlägt
+  derselbe Held sich selbst mit 0.65 (Level 10) bzw. 0.74 (Level 20).
+
+Grenzen: ein fester Held je Fraktion und Klasse, keine Artefakte in der
+Matrix, kein Necromancy, keine Gebäudekosten.
 
 ## Schnellstart
 
