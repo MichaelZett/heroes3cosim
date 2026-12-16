@@ -1,5 +1,7 @@
 package de.zettsystems.h3comsim.battle.domain;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -24,7 +26,8 @@ import java.util.random.RandomGenerator;
  *       alle 3, Kämpfern alle 4 — jedes Angebot setzt den Zähler zurück, Wisdom hat Vorrang.
  *       Elementalists steigen in SoD wie Kämpfer auf. Gewählt wird immer das linke Angebot: so
  *       behandelt das Spiel Helden, die über Level 1 beginnen („assumed to have always selected
- *       the left-hand skill option").</li>
+ *       the left-hand skill option"). Kampf-optimiert ({@link CombatSkills}) das mit dem höheren
+ *       Kampfwert, bei Gleichstand das linke.</li>
  *   <li><strong>Zauber</strong>: nur Helden mit Zauberbuch — die magischen Klassen und wer mit
  *       einem Zauber beginnt. Sie lernen in der Gilde ihrer Fraktion ({@link MageGuild}) Stufe 1,
  *       ab Level 2 auch Stufe 2, darüber jede Stufe, die Wisdom erlaubt und die Stadt bauen kann;
@@ -115,7 +118,16 @@ public final class HeroGrowth {
      * des Katalogs weicht den gezogenen Gildenzaubern; der Startzauber eines Spezialisten bleibt.
      */
     public static Hero grow(Hero base, int level, RandomGenerator rng) {
-        State state = new State(base);
+        return grow(base, level, rng, null);
+    }
+
+    /**
+     * Wie {@link #grow(Hero, int, RandomGenerator)}; mit {@code combat} nimmt der Held von den zwei
+     * Angeboten das kampfwirksamere ({@link SkillChoice#COMBAT}), ohne das linke. Die Angebote und
+     * alle übrigen Würfe bleiben dieselben, nur die Wahl ändert sich.
+     */
+    public static Hero grow(Hero base, int level, RandomGenerator rng, @Nullable CombatSkills combat) {
+        State state = new State(base, combat);
         for (int next = base.level() + 1; next <= level; next++) {
             state.levelUp(next, rng);
         }
@@ -146,12 +158,14 @@ public final class HeroGrowth {
         private final int[] chances;
         private final int[] primary;
         private final Map<SecondarySkill, SkillLevel> skills = new EnumMap<>(SecondarySkill.class);
+        private final @Nullable CombatSkills combat;
         private final int wisdomEvery;
         private final int schoolEvery;
         private int lastWisdomOffer;
         private int lastSchoolOffer;
 
-        State(Hero base) {
+        State(Hero base, @Nullable CombatSkills combat) {
+            this.combat = combat;
             heroClass = base.heroClass();
             chances = Objects.requireNonNull(PRIMARY.get(heroClass), "primary chances");
             primary = new int[] {base.attack(), base.defense(), base.power(), base.knowledge()};
@@ -181,10 +195,12 @@ public final class HeroGrowth {
             boolean schoolDue = level - lastSchoolOffer >= schoolEvery;
             SecondarySkill left = offer(leftPool, wisdomDue, schoolDue, rng);
             rightPool.remove(left);
-            noteOffers(level, rightPool.isEmpty()
-                    ? List.of(left) : List.of(left, offer(rightPool, wisdomDue, schoolDue, rng)));
-            // Helden über Level 1 nehmen immer das linke Angebot.
-            skills.merge(left, SkillLevel.BASIC, (old, basic) -> old == SkillLevel.BASIC
+            SecondarySkill right = rightPool.isEmpty() ? null : offer(rightPool, wisdomDue, schoolDue, rng);
+            noteOffers(level, right == null ? List.of(left) : List.of(left, right));
+            // Helden über Level 1 nehmen im Spiel immer das linke Angebot, kampf-optimiert das bessere.
+            SecondarySkill chosen = combat != null && right != null && combat.value(right) > combat.value(left)
+                    ? right : left;
+            skills.merge(chosen, SkillLevel.BASIC, (old, basic) -> old == SkillLevel.BASIC
                     ? SkillLevel.ADVANCED : SkillLevel.EXPERT);
         }
 

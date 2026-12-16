@@ -470,6 +470,7 @@ function buildSpec(stored: Partial<HeroBuild> | undefined, hero: HeroDto | undef
     attackBonus: build.attack,
     defenseBonus: build.defense,
     randomGrowth: build.randomGrowth,
+    skillChoice: build.skillChoice,
     powerBonus: build.power,
     knowledgeBonus: build.knowledge,
     // Ein Heldenwechsel kann Wisdom senken; was der Held nicht lernen kann, bleibt draussen.

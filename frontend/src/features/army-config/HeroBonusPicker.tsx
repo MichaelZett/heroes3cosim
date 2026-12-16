@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { SecondarySkill, SkillLevel, Spell } from '../../shared/api/types';
+import type { SecondarySkill, SkillChoice, SkillLevel, Spell } from '../../shared/api/types';
 import {
   BUILD_SKILLS,
   HERO_SPELLS,
@@ -13,6 +13,7 @@ import {
 } from './heroBuild';
 
 const LUCK_VALUES = [0, 1, 2, 3];
+const SKILL_CHOICES: SkillChoice[] = ['GAME', 'COMBAT'];
 const MORALE_VALUES = [-3, -2, -1, 0, 1, 2, 3];
 const MAX_PRIMARY_BONUS = 99;
 const LEVELS: SkillLevel[] = ['NONE', 'BASIC', 'ADVANCED', 'EXPERT'];
@@ -190,7 +191,23 @@ export default function HeroBonusPicker({
         {t('army.randomGrowth')}
       </label>
       {value.randomGrowth && (
-        <p className="mt-1 text-xs text-slate-500">{t('army.randomGrowthHint')}</p>
+        <>
+          <p className="mt-1 text-xs text-slate-500">{t('army.randomGrowthHint')}</p>
+          <label className="mt-2 block">
+            <span className="text-sm text-slate-400">{t('skillChoice.label')}</span>
+            <select
+              className={FIELD_CLASS}
+              value={value.skillChoice}
+              onChange={(e) => onChange({ skillChoice: e.target.value as SkillChoice })}
+            >
+              {SKILL_CHOICES.map((choice) => (
+                <option key={choice} value={choice}>
+                  {t(`skillChoice.${choice}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
       )}
       <div className="mt-3 grid grid-cols-3 gap-3">
         {BUILD_SKILLS.map((skill) => {

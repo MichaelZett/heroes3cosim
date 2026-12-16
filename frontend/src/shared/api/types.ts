@@ -388,6 +388,8 @@ export interface ArmySpec {
   spells?: Spell[];
   /** Zufaelliger Aufstieg bis heroLevel nach den Regeln des Spiels. */
   randomGrowth?: boolean;
+  /** Wahl beim Aufstieg; ohne Angabe GAME. */
+  skillChoice?: SkillChoice;
   /** Armee ohne Helden (neutrale Monster, Garnison); schliesst heroName aus. */
   withoutHero?: boolean;
   /** Artefakte des Helden je Platz (Identifier aus /api/artifacts). */
@@ -542,6 +544,9 @@ export type Spell =
   | 'WATER_WALK';
 
 export type WarMachine = 'BALLISTA' | 'AMMO_CART' | 'FIRST_AID_TENT' | 'CATAPULT';
+
+/** Wahl beim zufaelligen Aufstieg: linkes Angebot wie im Spiel oder das kampfwirksamere. */
+export type SkillChoice = 'GAME' | 'COMBAT';
 
 export type Fortification = 'FORT' | 'CITADEL' | 'CASTLE';
 
@@ -827,6 +832,7 @@ export interface FactionMatrixRequestDto {
   leader?: FactionLeader | null;
   /** Über 1 steigen die Helden zufällig auf, gewürfelt aus dem Seed jedes Kampfes. */
   heroLevel?: number | null;
+  skillChoice?: SkillChoice | null;
   /** Ballista, Munitionswagen und Sanitätszelt für jeden Helden. */
   warMachines?: boolean | null;
   /** Jede Armee auf den Goldwert der teuersten Wochenproduktion aufstocken. */
@@ -881,6 +887,7 @@ export interface FactionMatrixReport {
   weeks: number;
   leader: FactionLeader;
   heroLevel: number;
+  skillChoice: SkillChoice;
   warMachines: boolean;
   equalGold: boolean;
   terrain: Terrain | null;

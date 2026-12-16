@@ -1,6 +1,7 @@
 import type {
   ArtifactSlot,
   SecondarySkill,
+  SkillChoice,
   SkillLevel,
   Spell,
   WarMachine,
@@ -117,6 +118,8 @@ export interface HeroBuild {
   spells: Spell[];
   /** Zufaelliger Aufstieg bis zum Level nach den Regeln. */
   randomGrowth: boolean;
+  /** Wahl beim Aufstieg: linkes Angebot wie im Spiel oder das kampfwirksamere. */
+  skillChoice: SkillChoice;
   skills: Partial<Record<SecondarySkill, SkillLevel>>;
   luck: number;
   morale: number;
@@ -133,6 +136,7 @@ export const DEFAULT_BUILD: HeroBuild = {
   knowledge: 0,
   spells: [],
   randomGrowth: false,
+  skillChoice: 'GAME',
   skills: {},
   luck: 0,
   morale: 0,

@@ -10,6 +10,7 @@ import de.zettsystems.h3comsim.battle.domain.BattleResult;
 import de.zettsystems.h3comsim.battle.domain.BattleSetup;
 import de.zettsystems.h3comsim.battle.domain.Battlefield;
 import de.zettsystems.h3comsim.battle.domain.CollectedBonus;
+import de.zettsystems.h3comsim.battle.domain.CombatSkills;
 import de.zettsystems.h3comsim.battle.domain.CreatureBank;
 import de.zettsystems.h3comsim.battle.domain.Equipment;
 import de.zettsystems.h3comsim.battle.domain.Faction;
@@ -22,6 +23,7 @@ import de.zettsystems.h3comsim.battle.domain.MagicTerrain;
 import de.zettsystems.h3comsim.battle.domain.ObstacleGenerator;
 import de.zettsystems.h3comsim.battle.domain.SecondarySkill;
 import de.zettsystems.h3comsim.battle.domain.Siege;
+import de.zettsystems.h3comsim.battle.domain.SkillChoice;
 import de.zettsystems.h3comsim.battle.domain.SkillLevel;
 import de.zettsystems.h3comsim.battle.domain.SolverKind;
 import de.zettsystems.h3comsim.battle.domain.Stack;
@@ -252,7 +254,7 @@ public class DefaultArmyBattleService implements ArmyBattleService {
         try {
             int level = Objects.requireNonNullElse(army.heroLevel(), 1);
             Hero leveled = Boolean.TRUE.equals(army.randomGrowth())
-                    ? HeroGrowth.grow(hero, level, growth)
+                    ? HeroGrowth.grow(hero, level, growth, combatSkills(army, hero, stacks))
                     : hero.withLevel(level);
             return leveled
                     .withBuild(Objects.requireNonNullElse(army.attackBonus(), 0),
@@ -264,6 +266,14 @@ public class DefaultArmyBattleService implements ArmyBattleService {
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
+    }
+
+    /** Kampf-optimierter Aufstieg bewertet nach Armee und Maschinen; im Spiel ohne Bewertung. */
+    private static @Nullable CombatSkills combatSkills(ArmySpec army, Hero hero, List<Stack> stacks) {
+        if (army.skillChoice() != SkillChoice.COMBAT) {
+            return null;
+        }
+        return CombatSkills.forArmy(hero, stacks.stream().map(Stack::unit).toList(), machines(army, hero));
     }
 
     private static CollectedBonus bonusOf(ArmySpec army) {

@@ -526,6 +526,11 @@ export const en: Dictionary = {
     GREEDY: 'Greedy',
     STRATEGIC: 'Strategic',
   },
+  skillChoice: {
+    label: 'Choice on level-up',
+    GAME: 'As in the game (always left)',
+    COMBAT: 'Combat-optimised',
+  },
   factionMatrix: {
     title: 'Faction Matrix',
     subtitle:

@@ -326,6 +326,7 @@ export function factionMatrixReportFixture(): FactionMatrixReport {
     weeks: 1,
     leader: 'MAGE',
     heroLevel: 10,
+    skillChoice: 'COMBAT',
     warMachines: true,
     equalGold: false,
     terrain: null,

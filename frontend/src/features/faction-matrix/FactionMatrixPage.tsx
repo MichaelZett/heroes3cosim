@@ -7,6 +7,7 @@ import type {
   FactionLeader,
   FactionMatrixReport,
   MagicTerrain,
+  SkillChoice,
   SolverKind,
   Terrain,
 } from '../../shared/api/types';
@@ -17,6 +18,7 @@ import { useFactionMatrixStore } from './factionMatrixStore';
 
 const SOLVERS: SolverKind[] = ['GREEDY', 'STRATEGIC'];
 const LEADERS: FactionLeader[] = ['NONE', 'STANDARD', 'MAGE'];
+const SKILL_CHOICES: SkillChoice[] = ['GAME', 'COMBAT'];
 /** Eintrag der Gelände-Auswahl für das Heimatgelände des Verteidigers. */
 const HOME = 'HOME';
 const FIELD_CLASS =
@@ -35,10 +37,14 @@ function leaderText(report: FactionMatrixReport, t: Translate): string {
   if (report.leader === 'NONE') {
     return t('factionMatrix.leader.NONE');
   }
-  const leader = t('factionMatrix.leaderSummary', {
+  const summary = t('factionMatrix.leaderSummary', {
     leader: t(`factionMatrix.leader.${report.leader}`),
     level: report.heroLevel,
   });
+  const leader =
+    report.heroLevel > 1 && report.skillChoice === 'COMBAT'
+      ? `${summary}, ${t('skillChoice.COMBAT')}`
+      : summary;
   return report.warMachines ? `${leader}, ${t('factionMatrix.withMachines')}` : leader;
 }
 
@@ -66,6 +72,7 @@ export default function FactionMatrixPage() {
   const sims = factions.length * factions.length * form.seedsPerPair * solvers.length;
   const valid = factions.length >= 2 && solvers.length > 0;
   const withHero = form.leader !== 'NONE';
+  const growing = withHero && form.heroLevel > 1;
   const noMagic = form.homeTerrain || form.terrain === 'WATER';
 
   function handleSubmit(e: SyntheticEvent) {
@@ -77,6 +84,7 @@ export default function FactionMatrixPage() {
       weeks: form.weeks,
       leader: form.leader,
       heroLevel: withHero ? form.heroLevel : 1,
+      skillChoice: growing ? form.skillChoice : 'GAME',
       warMachines: withHero && form.warMachines,
       equalGold: form.equalGold,
       terrain: form.homeTerrain ? null : form.terrain,
@@ -201,6 +209,21 @@ export default function FactionMatrixPage() {
                 className={FIELD_CLASS}
               />
               <span className="text-xs text-slate-500">{t('factionMatrix.heroLevelHint')}</span>
+            </label>
+            <label className="block">
+              <span className="text-sm text-slate-400">{t('skillChoice.label')}</span>
+              <select
+                className={FIELD_CLASS}
+                value={growing ? form.skillChoice : 'GAME'}
+                disabled={!growing}
+                onChange={(e) => setForm({ skillChoice: e.target.value as SkillChoice })}
+              >
+                {SKILL_CHOICES.map((choice) => (
+                  <option key={choice} value={choice}>
+                    {t(`skillChoice.${choice}`)}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
           <div className="flex flex-wrap gap-2">

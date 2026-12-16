@@ -3,6 +3,7 @@ package de.zettsystems.h3comsim.matrix.values;
 import de.zettsystems.h3comsim.armybattle.values.ArmySpec;
 import de.zettsystems.h3comsim.battle.domain.Faction;
 import de.zettsystems.h3comsim.battle.domain.MagicTerrain;
+import de.zettsystems.h3comsim.battle.domain.SkillChoice;
 import de.zettsystems.h3comsim.battle.domain.SolverKind;
 import de.zettsystems.h3comsim.battle.domain.Terrain;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +14,8 @@ import java.util.Set;
  * Eingabe für die Faction-Matrix: die Wochenproduktion jeder gewählten Fraktion kämpft gegen die
  * jeder anderen, in beiden Rollen und mit {@code seedsPerPair} Seeds je Rolle, einmal je Solver.
  * {@code weeks} vervielfacht die Wochenproduktion; {@code leader} wählt, wer jede Armee führt. Über
- * Level 1 steigt der Held zufällig nach den Regeln des Spiels auf ({@code heroLevel}); mit
+ * Level 1 steigt der Held zufällig nach den Regeln des Spiels auf ({@code heroLevel}), dabei nimmt
+ * er das linke Angebot wie im Spiel oder das kampfwirksamere ({@code skillChoice}); mit
  * {@code warMachines} bringt er Ballista, Munitionswagen und Sanitätszelt mit. Mit {@code equalGold}
  * wird jede Armee auf den Goldwert der teuersten gewählten Wochenproduktion aufgestockt. Gekämpft
  * wird auf {@code terrain}, oder mit {@code homeTerrain} auf dem Heimatgelände des Verteidigers.
@@ -25,6 +27,7 @@ public record FactionMatrixRequest(
         int weeks,
         FactionLeader leader,
         int heroLevel,
+        SkillChoice skillChoice,
         boolean warMachines,
         boolean equalGold,
         @Nullable Terrain terrain,

@@ -3,8 +3,10 @@ package de.zettsystems.h3comsim.battle.domain;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -110,5 +112,50 @@ class HeroGrowthTest {
             assertThat(MageGuild.draw(Faction.TOWER, 2, new Random(seed))).as("Library: einer mehr").hasSize(5);
             assertThat(MageGuild.draw(Faction.TOWER, 5, new Random(seed))).hasSize(2);
         }
+    }
+
+    @Test
+    void combat_choice_skips_skills_without_effect_in_battle() {
+        Hero sorsha = HeroCatalog.byName("Sorsha").orElseThrow();
+        List<Unit> castle = List.of(UnitCatalog.byName("Marksman").orElseThrow(),
+                UnitCatalog.byName("Crusader").orElseThrow());
+        CombatSkills combat = CombatSkills.forArmy(sorsha, castle, Set.of());
+        int idleByGame = 0;
+        int idleByCombat = 0;
+        for (long seed = 0; seed < 100; seed++) {
+            assertThat(HeroGrowth.grow(sorsha, 20, new Random(seed), null))
+                    .as("ohne Bewertung wie im Spiel").isEqualTo(HeroGrowth.grow(sorsha, 20, new Random(seed)));
+            idleByGame += idle(HeroGrowth.grow(sorsha, 20, new Random(seed)), combat);
+            idleByCombat += idle(HeroGrowth.grow(sorsha, 20, new Random(seed), combat), combat);
+        }
+        // Kämpferin ohne Zauberbuch: Wisdom und Schulen zählen nichts, wie Estates oder Scouting.
+        assertThat(idleByCombat).isLessThan(idleByGame / 2);
+    }
+
+    @Test
+    void combat_value_depends_on_book_army_and_machines() {
+        Unit pikeman = UnitCatalog.byName("Pikeman").orElseThrow();
+        Unit lich = UnitCatalog.byName("Power Lich").orElseThrow();
+        CombatSkills fighter = CombatSkills.forArmy(HeroCatalog.byName("Sorsha").orElseThrow(), List.of(pikeman),
+                Set.of());
+        CombatSkills necromancer = CombatSkills.forArmy(HeroCatalog.byName("Nagash").orElseThrow(), List.of(lich),
+                Set.of(WarMachine.BALLISTA, WarMachine.FIRST_AID_TENT));
+
+        assertThat(fighter.value(SecondarySkill.WISDOM)).isZero();
+        assertThat(fighter.value(SecondarySkill.ARCHERY)).as("keine Schützen").isZero();
+        assertThat(fighter.value(SecondarySkill.LEADERSHIP)).isPositive();
+        assertThat(fighter.value(SecondarySkill.ARTILLERY)).isZero();
+        assertThat(fighter.value(SecondarySkill.ESTATES)).isZero();
+        assertThat(necromancer.value(SecondarySkill.WISDOM))
+                .isGreaterThan(necromancer.value(SecondarySkill.OFFENSE));
+        assertThat(necromancer.value(SecondarySkill.ARCHERY)).isPositive();
+        assertThat(necromancer.value(SecondarySkill.LEADERSHIP)).as("Untote ohne Moral").isZero();
+        assertThat(necromancer.value(SecondarySkill.ARTILLERY)).isPositive();
+        assertThat(necromancer.value(SecondarySkill.FIRST_AID)).isPositive();
+        assertThat(necromancer.value(SecondarySkill.NECROMANCY)).isZero();
+    }
+
+    private static int idle(Hero hero, CombatSkills combat) {
+        return (int) hero.skills().keySet().stream().filter(skill -> combat.value(skill) == 0).count();
     }
 }

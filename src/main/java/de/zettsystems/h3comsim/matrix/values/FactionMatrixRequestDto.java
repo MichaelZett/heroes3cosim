@@ -3,6 +3,7 @@ package de.zettsystems.h3comsim.matrix.values;
 import de.zettsystems.h3comsim.armybattle.values.ArmySpec;
 import de.zettsystems.h3comsim.battle.domain.Faction;
 import de.zettsystems.h3comsim.battle.domain.MagicTerrain;
+import de.zettsystems.h3comsim.battle.domain.SkillChoice;
 import de.zettsystems.h3comsim.battle.domain.SolverKind;
 import de.zettsystems.h3comsim.battle.domain.Terrain;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -48,6 +49,11 @@ public record FactionMatrixRequestDto(
                 nullable = true)
         @Nullable @Min(1) @Max(ArmySpec.MAX_HERO_LEVEL) Integer heroLevel,
 
+        @Schema(description = "Wahl beim Aufstieg über Level 1: GAME das linke Angebot wie im Spiel, COMBAT das "
+                + "kampfwirksamere der zwei Angebote. Default: GAME.", example = "COMBAT", defaultValue = "GAME",
+                nullable = true)
+        @Nullable SkillChoice skillChoice,
+
         @Schema(description = "Jeder Held bringt Ballista, Munitionswagen und Sanitätszelt mit. Nur mit Helden. "
                 + "Default: aus.", example = "true", defaultValue = "false", nullable = true)
         @Nullable Boolean warMachines,
@@ -77,6 +83,7 @@ public record FactionMatrixRequestDto(
                 weeks != null ? weeks : 1,
                 leader != null ? leader : FactionLeader.STANDARD,
                 heroLevel != null ? heroLevel : 1,
+                skillChoice != null ? skillChoice : SkillChoice.GAME,
                 Boolean.TRUE.equals(warMachines),
                 Boolean.TRUE.equals(equalGold),
                 terrain,

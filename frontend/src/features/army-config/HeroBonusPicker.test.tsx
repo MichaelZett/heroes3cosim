@@ -12,6 +12,7 @@ const BUILD: HeroBuild = {
   knowledge: 0,
   spells: [],
   randomGrowth: false,
+  skillChoice: 'GAME',
   skills: {},
   luck: 0,
   morale: 0,
@@ -39,6 +40,28 @@ describe('HeroBonusPicker', () => {
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Gesammelte Moral' }), '-2');
 
     expect(onChange).toHaveBeenCalledWith({ morale: -2 });
+  });
+
+  it('offers the choice on level-up only with random growth', async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <HeroBonusPicker value={BUILD} startSkills={{}} onChange={onChange} />,
+    );
+    expect(screen.queryByRole('combobox', { name: 'Wahl beim Aufstieg' })).toBeNull();
+
+    rerender(
+      <HeroBonusPicker
+        value={{ ...BUILD, randomGrowth: true }}
+        startSkills={{}}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Wahl beim Aufstieg' }),
+      'COMBAT',
+    );
+
+    expect(onChange).toHaveBeenCalledWith({ skillChoice: 'COMBAT' });
   });
 
   it('keeps the hero level within 1..99', () => {

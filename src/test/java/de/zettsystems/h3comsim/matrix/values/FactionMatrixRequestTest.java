@@ -2,6 +2,7 @@ package de.zettsystems.h3comsim.matrix.values;
 
 import de.zettsystems.h3comsim.battle.domain.Faction;
 import de.zettsystems.h3comsim.battle.domain.MagicTerrain;
+import de.zettsystems.h3comsim.battle.domain.SkillChoice;
 import de.zettsystems.h3comsim.battle.domain.SolverKind;
 import de.zettsystems.h3comsim.battle.domain.Terrain;
 import org.jspecify.annotations.Nullable;
@@ -20,7 +21,7 @@ class FactionMatrixRequestTest {
     @Test
     void defaults_cover_all_towns_and_both_solvers() {
         FactionMatrixRequest request = new FactionMatrixRequestDto(null, null, null, null, null, null, null, null,
-                null, null, null).toApplication();
+                null, null, null, null).toApplication();
 
         assertThat(request.factions()).hasSize(9).doesNotContain(Faction.NEUTRAL);
         assertThat(request.solvers()).containsExactlyInAnyOrder(SolverKind.values());
@@ -28,6 +29,7 @@ class FactionMatrixRequestTest {
         assertThat(request.weeks()).isOne();
         assertThat(request.leader()).isEqualTo(FactionLeader.STANDARD);
         assertThat(request.heroLevel()).isOne();
+        assertThat(request.skillChoice()).isEqualTo(SkillChoice.GAME);
         assertThat(request.warMachines()).isFalse();
         assertThat(request.equalGold()).isFalse();
         assertThat(request.homeTerrain()).isFalse();
@@ -36,7 +38,7 @@ class FactionMatrixRequestTest {
 
     @Test
     void given_values_replace_the_defaults() {
-        FactionMatrixRequest request = new FactionMatrixRequestDto(TWO, ONE, 4, 3, FactionLeader.MAGE, 12, true,
+        FactionMatrixRequest request = new FactionMatrixRequestDto(TWO, ONE, 4, 3, FactionLeader.MAGE, 12, SkillChoice.COMBAT, true,
                 true, Terrain.GRASS, null, false).toApplication();
 
         assertThat(request.factions()).isEqualTo(TWO);
@@ -45,10 +47,11 @@ class FactionMatrixRequestTest {
         assertThat(request.weeks()).isEqualTo(3);
         assertThat(request.leader()).isEqualTo(FactionLeader.MAGE);
         assertThat(request.heroLevel()).isEqualTo(12);
+        assertThat(request.skillChoice()).isEqualTo(SkillChoice.COMBAT);
         assertThat(request.warMachines()).isTrue();
         assertThat(request.equalGold()).isTrue();
         assertThat(request.terrain()).isEqualTo(Terrain.GRASS);
-        FactionMatrixRequest home = new FactionMatrixRequestDto(TWO, ONE, 4, 3, FactionLeader.NONE, null, false,
+        FactionMatrixRequest home = new FactionMatrixRequestDto(TWO, ONE, 4, 3, FactionLeader.NONE, null, null, false,
                 false, null, null, true).toApplication();
         assertThat(home.leader()).isEqualTo(FactionLeader.NONE);
         assertThat(home.homeTerrain()).isTrue();
@@ -91,17 +94,17 @@ class FactionMatrixRequestTest {
 
     private static FactionMatrixRequest standard(Set<Faction> factions, Set<SolverKind> solvers, int seeds,
                                                  int weeks) {
-        return new FactionMatrixRequest(factions, solvers, seeds, weeks, FactionLeader.STANDARD, 1, false, false,
+        return new FactionMatrixRequest(factions, solvers, seeds, weeks, FactionLeader.STANDARD, 1, SkillChoice.GAME, false, false,
                 null, null, false);
     }
 
     private static FactionMatrixRequest hero(FactionLeader leader, int level, boolean machines) {
-        return new FactionMatrixRequest(TWO, ONE, 1, 1, leader, level, machines, false, null, null, false);
+        return new FactionMatrixRequest(TWO, ONE, 1, 1, leader, level, SkillChoice.GAME, machines, false, null, null, false);
     }
 
     private static FactionMatrixRequest terrain(@Nullable Terrain terrain, @Nullable MagicTerrain magic,
                                                 boolean home) {
-        return new FactionMatrixRequest(TWO, ONE, 1, 1, FactionLeader.STANDARD, 1, false, false, terrain, magic,
+        return new FactionMatrixRequest(TWO, ONE, 1, 1, FactionLeader.STANDARD, 1, SkillChoice.GAME, false, false, terrain, magic,
                 home);
     }
 }

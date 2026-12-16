@@ -526,6 +526,11 @@ export const de = {
     GREEDY: 'Greedy',
     STRATEGIC: 'Strategic',
   },
+  skillChoice: {
+    label: 'Wahl beim Aufstieg',
+    GAME: 'Wie im Spiel (immer links)',
+    COMBAT: 'Kampf-optimiert',
+  },
   factionMatrix: {
     title: 'Faction-Matrix',
     subtitle:

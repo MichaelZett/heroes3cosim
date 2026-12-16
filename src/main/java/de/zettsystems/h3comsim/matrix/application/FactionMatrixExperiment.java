@@ -83,7 +83,7 @@ class FactionMatrixExperiment {
             }
         }
         return new FactionMatrixReport(factions, request.seedsPerPair(), request.weeks(), request.leader(),
-                request.heroLevel(), request.warMachines(), request.equalGold(), request.terrain(),
+                request.heroLevel(), request.skillChoice(), request.warMachines(), request.equalGold(), request.terrain(),
                 request.magicTerrain(), request.homeTerrain(), lineup, matrices,
                 (System.nanoTime() - start) / 1_000_000L);
     }
@@ -108,7 +108,7 @@ class FactionMatrixExperiment {
         int level = request.heroLevel();
         Set<WarMachine> machines = request.warMachines() ? MACHINES : Set.of();
         return new ArmySpec(army.stacks(), army.hero(), 0, 0, level, 0, 0, 0, 0, Map.of(), machines, Set.of(),
-                level > 1, false);
+                level > 1, false, Map.of(), request.skillChoice());
     }
 
     /**

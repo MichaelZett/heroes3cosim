@@ -2,6 +2,7 @@ package de.zettsystems.h3comsim.matrix.values;
 
 import de.zettsystems.h3comsim.battle.domain.Faction;
 import de.zettsystems.h3comsim.battle.domain.MagicTerrain;
+import de.zettsystems.h3comsim.battle.domain.SkillChoice;
 import de.zettsystems.h3comsim.battle.domain.Terrain;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
@@ -24,6 +25,9 @@ public record FactionMatrixReport(
 
         @Schema(description = "Level der Helden; über 1 zufällig aufgestiegen", example = "1")
         int heroLevel,
+
+        @Schema(description = "Wahl beim Aufstieg: wie im Spiel oder kampf-optimiert")
+        SkillChoice skillChoice,
 
         @Schema(description = "Helden mit Ballista, Munitionswagen und Sanitätszelt")
         boolean warMachines,

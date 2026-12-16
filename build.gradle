@@ -243,6 +243,7 @@ sonar {
                 'MageMatrix',
                 'MoraleImpact',
                 'SiegeImpact',
+                'SkillChoiceImpact',
                 'SolverDuel',
                 'SpawnLayoutComparison',
                 'SpellImpact',

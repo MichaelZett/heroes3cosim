@@ -108,7 +108,21 @@ Schnellstart stehen in der [README](../README.md).
   Gruppe, gewichtet nach Klasse; Wisdom kommt spätestens alle 3 Level
   (Magie-Klassen) bzw. 6, eine Magieschule alle 3 bzw. 4. Gewählt wird
   immer links — so wie das Spiel Helden mit Start-Erfahrung auflevelt
-  (heroes.thelazy.net). Helden mit Zauberbuch bekommen die Gilde ihrer
+  (heroes.thelazy.net). Wahlweise **kampf-optimiert** (`skillChoice`
+  COMBAT): von den zwei gewürfelten Angeboten das kampfwirksamere nach
+  einer festen Rangliste (`CombatSkills`): Fertigkeiten ohne Wirkung im
+  Kampf zuletzt, Wisdom, Schulen, Sorcery und Intelligence nur mit
+  Zauberbuch, Archery nur mit Schützen, Leadership nur mit Moral,
+  Artillery und First Aid nur mit Ballista bzw. Zelt; bei Gleichstand
+  links. Mit dem linken Angebot haben bei Kämpfern 71 % der neu
+  gelernten Fertigkeiten keine Wirkung im Kampf (Wisdom und Schulen
+  ohne Buch, Scouting, Logistics …), bei Magiern 30–36 %. Spiegel-Duell
+  kampf-optimiert gegen links (`SkillChoiceImpactTest`,
+  `-Ph3.harness=skill-choice`, 80 Seeds je Fraktion, beide Rollen):
+  Kämpfer Level 10 0.647 (+11.1 σ), Level 20 0.739 (+18.1 σ), in jeder
+  Fraktion über 0.5; Magier Level 10 0.516 (+1.2 σ), Level 20 0.591
+  (+6.7 σ). Ob Magie vor Offense und Armorer steht oder dahinter, ändert
+  nichts (Magier 0.521 / 0.597). Helden mit Zauberbuch bekommen die Gilde ihrer
   Fraktion: Stufe 1 sofort, Stufe 2 ab Level 2, Stufe 3–5, sobald Wisdom
   sie öffnet, höchstens bis zur Gildenstufe der Stadt (Castle 4,
   Stronghold und Fortress 3); Tower hat die Library und lehrt je Stufe

@@ -78,6 +78,7 @@ describe('FactionMatrixPage', () => {
     expect(screen.getByLabelText('Magisches Gelände')).toBeDisabled();
     await user.selectOptions(screen.getByLabelText('Anführer'), 'NONE');
     expect(screen.getByLabelText('Heldenlevel')).toBeDisabled();
+    expect(screen.getByLabelText('Wahl beim Aufstieg')).toBeDisabled();
     expect(screen.getByLabelText('Kriegsmaschinen')).toBeDisabled();
     await user.click(screen.getByLabelText('Gleiches Gold'));
 
@@ -89,6 +90,7 @@ describe('FactionMatrixPage', () => {
       magicTerrain: null,
       leader: 'NONE',
       heroLevel: 1,
+      skillChoice: 'GAME',
       warMachines: false,
       homeTerrain: false,
       equalGold: true,
@@ -99,7 +101,7 @@ describe('FactionMatrixPage', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Magier der Fraktion, Level 10, mit Kriegsmaschinen, Gold der Wochenproduktion, Heimatgelände des Verteidigers/,
+        /Magier der Fraktion, Level 10, Kampf-optimiert, mit Kriegsmaschinen, Gold der Wochenproduktion, Heimatgelände des Verteidigers/,
       ),
     ).toBeInTheDocument();
     expect(
@@ -128,6 +130,7 @@ describe('FactionMatrixPage', () => {
     const level = screen.getByLabelText('Heldenlevel');
     await user.tripleClick(level);
     await user.keyboard('15');
+    await user.selectOptions(screen.getByLabelText('Wahl beim Aufstieg'), 'COMBAT');
     await user.click(screen.getByLabelText('Kriegsmaschinen'));
 
     await user.click(screen.getByRole('button', { name: /Auswertung starten/ }));
@@ -136,6 +139,7 @@ describe('FactionMatrixPage', () => {
       expect(sent).toMatchObject({
         leader: 'MAGE',
         heroLevel: 15,
+        skillChoice: 'COMBAT',
         warMachines: true,
         terrain: null,
         magicTerrain: null,

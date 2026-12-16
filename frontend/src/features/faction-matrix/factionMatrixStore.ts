@@ -5,6 +5,7 @@ import type {
   FactionLeader,
   FactionMatrixReport,
   MagicTerrain,
+  SkillChoice,
   SolverKind,
   Terrain,
 } from '../../shared/api/types';
@@ -18,6 +19,7 @@ export interface FactionMatrixForm {
   weeks: number;
   leader: FactionLeader;
   heroLevel: number;
+  skillChoice: SkillChoice;
   warMachines: boolean;
   equalGold: boolean;
   terrain: Terrain | null;
@@ -40,6 +42,7 @@ const DEFAULT_FORM: FactionMatrixForm = {
   weeks: 1,
   leader: 'STANDARD',
   heroLevel: 1,
+  skillChoice: 'GAME',
   warMachines: false,
   equalGold: false,
   terrain: null,

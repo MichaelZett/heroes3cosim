@@ -3,6 +3,7 @@ package de.zettsystems.h3comsim.armybattle.values;
 import de.zettsystems.h3comsim.battle.domain.Artifact;
 import de.zettsystems.h3comsim.battle.domain.ArtifactSlot;
 import de.zettsystems.h3comsim.battle.domain.SecondarySkill;
+import de.zettsystems.h3comsim.battle.domain.SkillChoice;
 import de.zettsystems.h3comsim.battle.domain.SkillLevel;
 import de.zettsystems.h3comsim.battle.domain.Spell;
 import de.zettsystems.h3comsim.battle.domain.WarMachine;
@@ -118,7 +119,15 @@ public record ArmySpec(
                 Glück und Moral kommen auf den Helden und die übrigen Aufbau-Felder obendrauf.
                 """, example = "{\"RIGHT_HAND\": \"SWORD_OF_HELLFIRE\", \"MISC_1\": \"CLOVER_OF_FORTUNE\"}",
                 nullable = true)
-        @Nullable Map<ArtifactSlot, Artifact> artifacts) {
+        @Nullable Map<ArtifactSlot, Artifact> artifacts,
+
+        @Schema(description = """
+                Wahl beim zufälligen Aufstieg (`randomGrowth`): GAME immer das linke Angebot wie im
+                Spiel, COMBAT von den zwei Angeboten das kampfwirksamere für diese Armee (Archery nur
+                mit Schützen, Magie nur mit Zauberbuch, Artillery und First Aid nur mit der Maschine).
+                Fehlt das Feld, gilt GAME.
+                """, example = "COMBAT", nullable = true)
+        @Nullable SkillChoice skillChoice) {
 
     /** Obergrenze des Simulators, kein Spielwert — Kreatur-Boni wachsen linear weiter. */
     public static final int MAX_HERO_LEVEL = 99;
@@ -148,6 +157,19 @@ public record ArmySpec(
         artifacts = artifacts == null ? Map.of() : artifacts.entrySet().stream()
                 .filter(e -> e.getKey() != null && e.getValue() != null)
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+        skillChoice = Objects.requireNonNullElse(skillChoice, SkillChoice.GAME);
+    }
+
+    /** Armee mit Artefakten, Aufstieg wie im Spiel. */
+    @SuppressWarnings("java:S107")
+    public ArmySpec(List<StackSpec> stacks, @Nullable String heroName, @Nullable Integer luckBonus,
+                    @Nullable Integer moraleBonus, @Nullable Integer heroLevel, @Nullable Integer attackBonus,
+                    @Nullable Integer defenseBonus, @Nullable Integer powerBonus, @Nullable Integer knowledgeBonus,
+                    @Nullable Map<SecondarySkill, SkillLevel> skills, @Nullable Set<WarMachine> warMachines,
+                    @Nullable Set<Spell> spells, @Nullable Boolean randomGrowth, @Nullable Boolean withoutHero,
+                    @Nullable Map<ArtifactSlot, Artifact> artifacts) {
+        this(stacks, heroName, luckBonus, moraleBonus, heroLevel, attackBonus, defenseBonus, powerBonus,
+                knowledgeBonus, skills, warMachines, spells, randomGrowth, withoutHero, artifacts, null);
     }
 
     /** Armee ohne Artefakte. */
